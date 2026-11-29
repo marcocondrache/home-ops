@@ -12,8 +12,8 @@ spec:
     enablePodMonitor: true
   postgresql:
     parameters:
-      max_connections: "100"
-      shared_buffers: 256MB
+      max_connections: "30"
+      shared_buffers: 128MB
   bootstrap:
     initdb:
       database: silo

@@ -35,6 +35,8 @@ spec:
                     name: silo-postgres-app
                     key: uri
               PORT: &port 8080
+              # Every pooled connection is a Postgres backend holding ~30MB of catalog cache
+              SILO_DB_MAX_CONNECTIONS: 8
               SILO_BACKUP_ENABLED: true
               SILO_BACKUP_KEEP: 3
               SILO_PUBLIC_URL: https://silo.labx.sh
