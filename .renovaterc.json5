@@ -154,6 +154,13 @@
       matchDepNames: ["node", "oxfmt"],
       schedule: ["before 3am on the first day of the month"],
     },
+    // Versioning rules
+    {
+      description: "Silo publishes ordered build-N tags",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/silo-server/silo-server"],
+      versioning: "regex:^build-(?<major>\\d+)$",
+    },
     // Labeling rules
     {
       matchUpdateTypes: ["major"],
