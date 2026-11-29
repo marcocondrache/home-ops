@@ -5,16 +5,37 @@ kind: Kustomization
 metadata:
   name: silo-postgres
 spec:
+  components:
+    - ../../../../components/cnpg
+    - ../../../../components/cnpg/initdb
   dependsOn:
-    - name: cloudnative-pg
+    - name: cloudnative-pg-catalog
+      namespace: cnpg-system
+    - name: cloudnative-pg-plugin
       namespace: cnpg-system
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
       name: silo-postgres
       namespace: default
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: silo
+      namespace: default
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
   interval: 1h
   path: ./kubernetes/apps/default/silo/postgres
+  postBuild:
+    substitute:
+      APP: silo
+      CNPG_CAPACITY: 10Gi
+      CNPG_MAJOR: "18"
   prune: true
   sourceRef:
     kind: ExternalArtifact
