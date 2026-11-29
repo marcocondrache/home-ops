@@ -12,6 +12,8 @@ spec:
       ref:
         tag: 5.3.0
   interval: 1h
+  # The pre-migration backup and 20m of migrations run before the API listens, then each transcode node drains for up to 10m as it rolls
+  timeout: 90m
   values:
     controllers:
       silo:
@@ -23,7 +25,7 @@ spec:
           terminationGracePeriodSeconds: 120
         containers:
           app:
-            image:
+            image: &image
               repository: ghcr.io/silo-server/silo-server
               tag: build-3157@sha256:775eaf93e3583193bbde65ce775e10c0c95f2637b0c02c22b5c8dec5a89a256d
             # The image's /init needs root to start its bundled services, so run silo directly against CNPG
@@ -35,10 +37,15 @@ spec:
                     name: silo-postgres-app
                     key: uri
               PORT: &port 8080
-              # Every pooled connection is a Postgres backend holding ~30MB of catalog cache
-              SILO_DB_MAX_CONNECTIONS: 8
+              REDIS_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-dragonfly
+                    key: uri
               SILO_BACKUP_ENABLED: true
               SILO_BACKUP_KEEP: 3
+              # Every pooled connection is a Postgres backend holding ~30MB of catalog cache
+              SILO_DB_MAX_CONNECTIONS: 8
               SILO_PUBLIC_URL: https://silo.labx.sh
               SILO_SIGNUP_ENABLED: false
               SILO_SMTP_ENABLED: true
@@ -46,8 +53,13 @@ spec:
               SILO_SMTP_HOST: smtp-relay.default.svc.cluster.local
               SILO_SMTP_PORT: 25
               SILO_SMTP_SECURITY: none
+              SILO_TRANSCODE_NODES: |-
+                {"apiVersion": 1, "nodes": {
+                  "silo-transcode-0": {"url": "http://silo-transcode-0.silo-transcode.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcode-0"}},
+                  "silo-transcode-1": {"url": "http://silo-transcode-1.silo-transcode.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcode-1"}}
+                }}
               SILO_TRUSTED_PROXIES: 10.42.0.0/16,fdf3:0f3a:242e:42::/108
-              TZ: Europe/Rome
+              TZ: &tz Europe/Rome
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -79,14 +91,14 @@ spec:
                   httpGet:
                     path: /api/v1/health
                     port: *port
-                  # Migrations run before the listener starts and get 20 minutes by default
+                  # The pre-migration backup has no time limit of its own, and migrations get 20m after it
                   periodSeconds: 10
-                  failureThreshold: 120
-            securityContext:
+                  failureThreshold: 240
+            securityContext: &securityContext
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
-            resources:
+            resources: &resources
               claims:
                 - name: gpu
               requests:
@@ -107,10 +119,66 @@ spec:
               globalMounts:
                 # /var/lib/silo links here in the image
                 - path: /config/silo
+      transcode:
+        type: statefulset
+        replicas: 2
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/controller: transcode
+                  app.kubernetes.io/instance: "{{ .Release.Name }}"
+          # A stopping node drains its sessions for up to SILO_NODE_DRAIN_TIMEOUT (10m)
+          terminationGracePeriodSeconds: 660
+        containers:
+          app:
+            image: *image
+            command: ["silo"]
+            env:
+              MODE: transcode
+              POD_NAME:
+                valueFrom:
+                  fieldRef:
+                    fieldPath: metadata.name
+              SILO_CORE_URL: http://silo.default.svc.cluster.local:8080
+              SILO_NODE_KEY_FILE: /keys/node-key
+              TZ: *tz
+            probes:
+              liveness: &nodeProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *nodeProbe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  periodSeconds: 10
+                  failureThreshold: 270
+            securityContext: *securityContext
+            resources: *resources
+        statefulset:
+          podManagementPolicy: Parallel
+          serviceName:
+            identifier: transcode
     defaultPodOptions:
       resourceClaims:
         - name: gpu
-          resourceClaimName: shared
+          resourceClaimTemplateName: silo-gpu
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -118,7 +186,16 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
     service:
-      app:
+      silo:
+        controller: silo
+        ports:
+          http:
+            port: *port
+      transcode:
+        controller: transcode
+        clusterIP: None
+        # A draining node fails readiness but still has to reach the core and finish its sessions
+        publishNotReadyAddresses: true
         ports:
           http:
             port: *port
@@ -132,7 +209,24 @@ spec:
         parentRefs:
           - name: envoy-internal
             namespace: network
+        rules:
+          - backendRefs:
+              - identifier: silo
+                port: *port
     persistence:
+      keys:
+        type: secret
+        name: silo-transcode
+        advancedMounts:
+          silo:
+            app:
+              - path: /keys
+                readOnly: true
+          transcode:
+            app:
+              - path: /keys/node-key
+                subPathExpr: $(POD_NAME)
+                readOnly: true
       media:
         type: nfs
         server: nas.labx.internal

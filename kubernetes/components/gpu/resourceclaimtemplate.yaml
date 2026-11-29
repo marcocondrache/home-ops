@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/resource.k8s.io/resourceclaimtemplate_v1.json
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  # The spec is immutable, so each app gets its own template
+  name: ${APP}-gpu
+spec:
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: gpu.amd.com
+            # Admin access is not counted against the device, so every app on a host shares its GPU
+            adminAccess: true

@@ -30,9 +30,13 @@ metadata:
   name: silo
 spec:
   components:
+    - ../../../../components/dragonfly
+    - ../../../../components/gpu
     - ../../../../components/kopiur/statefulset
     - ../../../../components/zeroscaler
   dependsOn:
+    - name: dragonfly
+      namespace: dragonfly-system
     - name: silo-postgres
   interval: 1h
   path: ./kubernetes/apps/default/silo/app
