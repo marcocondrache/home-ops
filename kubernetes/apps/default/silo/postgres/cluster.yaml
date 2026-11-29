@@ -5,12 +5,20 @@ kind: Cluster
 metadata:
   name: silo-postgres
 spec:
-  instances: 1
+  instances: 2
   imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie@sha256:1abcfd1cac6d53cda5185706819aab36d66a4ed88e99fc2ae44ab0826aa99f00
   enablePDB: false
   monitoring:
     enablePodMonitor: true
+  primaryUpdateMethod: switchover
+  affinity:
+    podAntiAffinityType: required
   postgresql:
+    synchronous:
+      method: any
+      number: 1
+      # A lone instance keeps accepting writes while the other one is down
+      dataDurability: preferred
     parameters:
       max_connections: "30"
       shared_buffers: 128MB
@@ -25,7 +33,8 @@ spec:
         - CREATE EXTENSION IF NOT EXISTS citext
   storage:
     size: 10Gi
-    storageClass: ceph-block
+    # Postgres replicates itself, so each instance keeps one local copy instead of two in Ceph
+    storageClass: miroir-local
   resources:
     requests:
       cpu: 100m
