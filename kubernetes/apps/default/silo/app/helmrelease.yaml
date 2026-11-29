@@ -1,0 +1,142 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: silo
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
+  interval: 1h
+  values:
+    controllers:
+      silo:
+        type: statefulset
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          # Silo keeps serving for SILO_SHUTDOWN_DELAY, then drains in-flight requests
+          terminationGracePeriodSeconds: 120
+        containers:
+          app:
+            image:
+              repository: ghcr.io/silo-server/silo-server
+              tag: build-3157@sha256:775eaf93e3583193bbde65ce775e10c0c95f2637b0c02c22b5c8dec5a89a256d
+            # The image's /init needs root to start its bundled services, so run silo directly against CNPG
+            command: ["silo"]
+            env:
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-postgres-app
+                    key: uri
+              PORT: &port 8080
+              SILO_BACKUP_ENABLED: true
+              SILO_BACKUP_KEEP: 3
+              SILO_PUBLIC_URL: https://silo.labx.sh
+              SILO_SIGNUP_ENABLED: false
+              SILO_SMTP_ENABLED: true
+              SILO_SMTP_FROM_NAME: Silo
+              SILO_SMTP_HOST: smtp-relay.default.svc.cluster.local
+              SILO_SMTP_PORT: 25
+              SILO_SMTP_SECURITY: none
+              SILO_TRUSTED_PROXIES: 10.42.0.0/16,fdf3:0f3a:242e:42::/108
+              TZ: Europe/Rome
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/ready
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  # Migrations run before the listener starts and get 20 minutes by default
+                  periodSeconds: 10
+                  failureThreshold: 120
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              claims:
+                - name: gpu
+              requests:
+                cpu: 100m
+              limits:
+                memory: 8Gi
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 20Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
+              globalMounts:
+                # /var/lib/silo links here in the image
+                - path: /config/silo
+    defaultPodOptions:
+      resourceClaims:
+        - name: gpu
+          resourceClaimName: shared
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            path: /api/v1/ready
+        hostnames:
+          - "{{ .Release.Name }}.labx.sh"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    persistence:
+      media:
+        type: nfs
+        server: nas.labx.internal
+        path: /mnt/tank/media
+        globalMounts:
+          - path: /mnt/media
+            readOnly: true
+      tmp:
+        type: emptyDir
