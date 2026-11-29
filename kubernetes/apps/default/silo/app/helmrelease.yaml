@@ -21,9 +21,6 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
-          resourceClaims:
-            - name: gpu
-              resourceClaimName: shared
           # Silo keeps serving for SILO_SHUTDOWN_DELAY, then drains in-flight requests
           terminationGracePeriodSeconds: 120
         containers:
@@ -128,9 +125,6 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
-          resourceClaims:
-            - name: gpu
-              resourceClaimTemplateName: silo-transcode-gpu
           topologySpreadConstraints:
             - maxSkew: 1
               topologyKey: kubernetes.io/hostname
@@ -182,6 +176,9 @@ spec:
           serviceName:
             identifier: transcode
     defaultPodOptions:
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: silo-gpu
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

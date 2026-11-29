@@ -31,6 +31,7 @@ metadata:
 spec:
   components:
     - ../../../../components/dragonfly
+    - ../../../../components/gpu
     - ../../../../components/kopiur/statefulset
     - ../../../../components/zeroscaler
   dependsOn:
