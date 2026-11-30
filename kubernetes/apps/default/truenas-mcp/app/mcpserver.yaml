@@ -1,0 +1,32 @@
+---
+apiVersion: kagent.dev/v1alpha1
+kind: MCPServer
+metadata:
+  name: truenas-mcp
+spec:
+  transportType: stdio
+  deployment:
+    image: ghcr.io/marcocondrache/truenas-mcp:1.0.1@sha256:82fde9d13950f9a780a72cbe5c6d569aeb69c809754ac6bb65e803297e0de767
+    port: 3000
+    cmd: /usr/local/bin/truenas-mcp
+    env:
+      TRUENAS_MCP_READ_ONLY: "1"
+      # The NAS serves the self-signed iX certificate, so pin it instead of verifying a chain
+      TRUENAS_TLS_PIN: SHA256:F4:45:4E:CA:5A:91:BB:C8:C8:12:87:41:5A:AC:3C:85:85:91:7C:6B:E6:F9:E4:B9:1F:35:29:36:CE:DC:00:EA
+      TRUENAS_URL: nas.labx.internal
+      TZ: Europe/Rome
+    secretRefs:
+      - name: truenas-mcp-secret
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities: { drop: ["ALL"] }
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 256Mi
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 65534
+      runAsGroup: 65533
