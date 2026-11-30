@@ -16,5 +16,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: kmcp
-    namespace: flux-system
   targetNamespace: kmcp-system

@@ -19,7 +19,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: silo
-    namespace: flux-system
   targetNamespace: default
   wait: true
 ---
@@ -49,5 +48,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: silo
-    namespace: flux-system
   targetNamespace: default
