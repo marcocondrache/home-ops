@@ -11,8 +11,9 @@ spec:
     cmd: /usr/local/bin/truenas-mcp
     env:
       TRUENAS_MCP_READ_ONLY: "1"
-      # The NAS serves the self-signed iX certificate, so pin it instead of verifying a chain
-      TRUENAS_TLS_PIN: SHA256:F4:45:4E:CA:5A:91:BB:C8:C8:12:87:41:5A:AC:3C:85:85:91:7C:6B:E6:F9:E4:B9:1F:35:29:36:CE:DC:00:EA
+      # The NAS serves the self-signed iX certificate for localhost only. Swap this for
+      # TRUENAS_TLS_PIN once a release ships pin support; the two can't be set together.
+      TRUENAS_INSECURE: "1"
       TRUENAS_URL: nas.labx.internal
       TZ: Europe/Rome
     secretRefs:
