@@ -17,5 +17,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: mosquitto
-    namespace: flux-system
   targetNamespace: default

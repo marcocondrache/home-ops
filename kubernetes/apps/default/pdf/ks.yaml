@@ -14,5 +14,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: pdf
-    namespace: flux-system
   targetNamespace: default
