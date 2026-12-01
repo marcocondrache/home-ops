@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://cr.agentgateway.dev/charts/agentgateway
       ref:
-        tag: v1.8.0
+        tag: v1.8.1
   interval: 1h
   values:
     resources:
