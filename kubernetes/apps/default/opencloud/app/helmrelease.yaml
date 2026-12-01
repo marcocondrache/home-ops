@@ -29,17 +29,32 @@ spec:
                 [ -f /etc/opencloud/opencloud.yaml ] || opencloud init
                 exec opencloud server
             env:
+              GRAPH_ASSIGN_DEFAULT_USER_ROLE: false
+              GRAPH_USERNAME_MATCH: none
               NOTIFICATIONS_SMTP_AUTHENTICATION: none
               NOTIFICATIONS_SMTP_ENCRYPTION: none
               NOTIFICATIONS_SMTP_HOST: smtp-relay.default.svc.cluster.local
               NOTIFICATIONS_SMTP_PORT: 25
+              OC_EXCLUDE_RUN_SERVICES: idp
               OC_INSECURE: false
               OC_LOG_LEVEL: info
-              OC_URL: https://opencloud.labx.sh
+              OC_OIDC_ISSUER: https://id.labx.sh
+              OC_URL: https://cloud.labx.sh
+              PROXY_AUTOPROVISION_ACCOUNTS: true
+              PROXY_AUTOPROVISION_CLAIM_GROUPS: groups
+              PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud/csp.yaml
               PROXY_DEBUG_ADDR: 0.0.0.0:9205
               PROXY_HTTP_ADDR: 0.0.0.0:9200
+              PROXY_OIDC_ACCESS_TOKEN_VERIFY_METHOD: jwt
+              PROXY_OIDC_AUDIENCES: web,OpenCloudDesktop,OpenCloudAndroid,OpenCloudIOS
+              PROXY_OIDC_REWRITE_WELLKNOWN: true
               PROXY_TLS: false
               TZ: Europe/Rome
+              WEBFINGER_ANDROID_OIDC_CLIENT_SCOPES: &appScopes openid profile email groups offline_access
+              WEBFINGER_DESKTOP_OIDC_CLIENT_SCOPES: *appScopes
+              WEBFINGER_IOS_OIDC_CLIENT_SCOPES: *appScopes
+              WEBFINGER_WEB_OIDC_CLIENT_SCOPES: &webScopes openid profile email groups
+              WEB_OIDC_SCOPE: *webScopes
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -112,10 +127,20 @@ spec:
     route:
       app:
         hostnames:
-          - "{{ .Release.Name }}.labx.sh"
+          - cloud.labx.sh
         parentRefs:
           - name: envoy-internal
             namespace: network
     persistence:
+      config-file:
+        type: configMap
+        name: "{{ .Release.Name }}-configmap"
+        globalMounts:
+          - path: /etc/opencloud/csp.yaml
+            subPath: csp.yaml
+            readOnly: true
+          - path: /etc/opencloud/proxy.yaml
+            subPath: proxy.yaml
+            readOnly: true
       tmp:
         type: emptyDir
