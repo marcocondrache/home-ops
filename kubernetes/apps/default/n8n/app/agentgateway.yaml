@@ -1,0 +1,54 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: n8n-mcp
+spec:
+  mcp:
+    targets:
+      - name: n8n
+        static:
+          host: n8n.default.svc.cluster.local
+          port: 5678
+          path: /mcp-server/http
+          protocol: StreamableHTTP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: n8n-mcp-agentgateway
+spec:
+  parentRefs:
+    - name: agentgateway-mcp
+      namespace: agentgateway-system
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /n8n
+        - path:
+            type: Exact
+            value: /.well-known/oauth-protected-resource/n8n
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: n8n-mcp
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: n8n-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: n8n-mcp
+      sectionName: n8n
+  backend:
+    auth:
+      secretRef:
+        name: n8n-mcp-secret
+        key: N8N_MCP_TOKEN
