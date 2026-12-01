@@ -24,6 +24,7 @@ spec:
               HOME: /tmp
               PORT: &port 8080
               SCRAPER_DEMO_PAGE: "true"
+              SCRAPER_PROVIDERS: UPU,ParcelsApp,Ship24
               SCRAPER_TRUSTED_PROXIES: "1"
               TZ: Europe/Rome
             probes:
