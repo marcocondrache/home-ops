@@ -277,25 +277,25 @@ url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellche
 url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056932"
 
 [[tools.talos]]
-version = "1.14.5"
+version = "1.15.0-beta.1"
 backend = "aqua:siderolabs/talos"
 
 [tools.talos."platforms.linux-arm64"]
-checksum = "sha256:dfd3aa33c3159810e216fc39afb685d4d120c8f2728e017d8c7f7635d3139382"
-url = "https://github.com/siderolabs/talos/releases/download/v1.14.5/talosctl-linux-arm64"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/678470937"
+checksum = "sha256:7f85d2d37da3886ad40e8b933dc2cafeac6aea06955838ed954915fdfffd3f01"
+url = "https://github.com/siderolabs/talos/releases/download/v1.15.0-beta.1/talosctl-linux-arm64"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/796879476"
 provenance = "cosign"
 
 [tools.talos."platforms.linux-x64"]
-checksum = "sha256:ff432b68986709e6b69c563a08a2ced4232d5196b0dccd6d2e783e9d714d7d7d"
-url = "https://github.com/siderolabs/talos/releases/download/v1.14.5/talosctl-linux-amd64"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/678470893"
+checksum = "sha256:254f9d003bdf0a72b59f285cdebc4d246365771e99019dd0f70b8028d821b8a3"
+url = "https://github.com/siderolabs/talos/releases/download/v1.15.0-beta.1/talosctl-linux-amd64"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/796879454"
 provenance = "cosign"
 
 [tools.talos."platforms.macos-arm64"]
-checksum = "sha256:c865077bdfc99c38d70b377708682eec1a8febab987f0623206e7139d9013096"
-url = "https://github.com/siderolabs/talos/releases/download/v1.14.5/talosctl-darwin-arm64"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/678470890"
+checksum = "sha256:3de6e65e85b8d4348ef58a11d738405705557f48a4a7981058e3b292d6bd11a4"
+url = "https://github.com/siderolabs/talos/releases/download/v1.15.0-beta.1/talosctl-darwin-arm64"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/796879470"
 provenance = "cosign"
 
 [[tools.vals]]
