@@ -36,3 +36,4 @@ resources:
   - ./unifi-mcp/ks.yaml
   - ./truenas-mcp/ks.yaml
   - ./actual/ks.yaml
+  - ./opencloud/ks.yaml
