@@ -35,7 +35,7 @@ Two conventions keep the layers honest:
 - **Directory placement is the single source of truth for a node's role.** The role patch is chosen
   by which `nodes/<role>/` directory contains the node file, and `machine.type` is set by the role
   patch, not the node file. A node cannot claim one role by filename and another by content.
-- **Secrets never live in this repo.** The 1Password document `talos-secrets` in the `hive` vault
+- **Secrets never live in this repo.** The 1Password document `talos` in the `hive` vault
   holds the secrets bundle that `talosctl gen secrets` writes. The templates read its values by
   key path, for example `{{ certs.os.crt }}`.
 

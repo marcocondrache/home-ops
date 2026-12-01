@@ -137,4 +137,4 @@ printf '%s\n' "$schematic" | curl -fsSX POST --data-binary @- "https://factory.t
 
 [tasks.secrets]
 hide = true
-run = 'op document get talos-secrets --vault hive'
+run = 'op document get talos --vault hive'
