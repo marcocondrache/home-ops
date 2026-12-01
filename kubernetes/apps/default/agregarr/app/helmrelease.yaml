@@ -87,6 +87,18 @@ spec:
         parentRefs:
           - name: envoy-internal
             namespace: network
+    configMaps:
+      committag:
+        data:
+          committag.json: |-
+            {"commitTag": "local"}
     persistence:
+      committag:
+        type: configMap
+        identifier: committag
+        globalMounts:
+          - path: /app/committag.json
+            subPath: committag.json
+            readOnly: true
       tmp:
         type: emptyDir
