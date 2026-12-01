@@ -2,7 +2,9 @@
 machine:
   type: worker
   ca:
-    crt: ref+op://hive/talos/CERT_OS_CRT
-cluster:
-  ca:
-    crt: ref+op://hive/talos/CERT_K8S_CRT
+    crt: {{ certs.os.crt }}
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+acceptedCAs:
+  - !!binary {{ certs.k8s.crt }}
