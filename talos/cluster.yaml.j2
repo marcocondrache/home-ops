@@ -12,6 +12,16 @@ cluster:
   token: {{ secrets.bootstraptoken }}
 ---
 apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: {{ node }}
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: net0
+selector:
+  match: link.driver == "r8169" && mac(link.permanent_addr).startsWith("58:47:ca:")
+---
+apiVersion: v1alpha1
 kind: BondConfig
 name: bond0
 links:
@@ -56,6 +66,8 @@ kind: UnattendedInstallConfig
 installer:
   image: factory.talos.dev/metal-installer/{{ schematic }}:v1.15.0-beta.1
 provisioning:
+  diskSelector:
+    match: disk.model == "Samsung SSD 9100 PRO 1TB"
   wipe: false
 ---
 apiVersion: v1alpha1
