@@ -1,0 +1,58 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: opencloud-mcp
+spec:
+  mcp:
+    targets:
+      - name: opencloud
+        static:
+          host: opencloud-mcp.default.svc.cluster.local
+          port: 8090
+          path: /mcp
+          protocol: StreamableHTTP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: opencloud-mcp-agentgateway
+spec:
+  parentRefs:
+    - name: agentgateway-mcp
+      namespace: agentgateway-system
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /opencloud
+        - path:
+            type: Exact
+            value: /.well-known/oauth-protected-resource/opencloud
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: opencloud-mcp
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: opencloud-mcp
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: opencloud-mcp
+      sectionName: opencloud
+  backend:
+    auth:
+      secretRef:
+        name: opencloud-mcp-secret
+        key: BASIC_AUTH
+      location:
+        header:
+          name: Authorization
+          prefix: "Basic "

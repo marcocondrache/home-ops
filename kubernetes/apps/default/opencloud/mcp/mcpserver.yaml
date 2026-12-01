@@ -1,0 +1,30 @@
+---
+apiVersion: kagent.dev/v1alpha1
+kind: MCPServer
+metadata:
+  name: opencloud-mcp
+spec:
+  transportType: http
+  httpTransport:
+    targetPort: 8090
+    path: /mcp
+  deployment:
+    image: mirror.gcr.io/opencloudeu/opencloud-mcp:0.2@sha256:4036092d3dafd23478bb1e7c41d2e7f7dba9f524b4080310150caf951249b49d
+    port: 8090
+    args: ["--listen", ":8090"]
+    env:
+      OPENCLOUD_URL: https://cloud.labx.sh
+      TZ: Europe/Rome
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities: { drop: ["ALL"] }
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 256Mi
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
