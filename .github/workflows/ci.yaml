@@ -18,8 +18,9 @@ permissions:
 
 env:
   FLATE_PATH: ./kubernetes/apps
-  # Installing a tool would otherwise regenerate .mise/mise.lock for every pinned tool
+  # The repo pins every tool in .mise/config.toml; jobs only install the tools they name
   MISE_LOCKFILE: "false"
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
   # renovate: datasource=github-releases depName=home-operations/flate
   FLATE_VERSION: "0.8.1"
   # renovate: datasource=github-releases depName=mitsuhiko/minijinja
