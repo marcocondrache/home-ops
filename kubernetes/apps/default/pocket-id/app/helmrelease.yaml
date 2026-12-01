@@ -29,7 +29,7 @@ spec:
               ANALYTICS_DISABLED: true
               APP_URL: https://id.labx.sh
               AUDIT_LOG_RETENTION_DAYS: 365
-              CIMD_URL_ALLOWLIST: '["https://claude.ai/oauth/*"]'
+              CIMD_URL_ALLOWLIST: '["https://claude.ai/oauth/*","https://cursor.com/oauth/mcp-client.json"]'
               CLOUDFLARE_LOCATION_HEADERS: true
               EMAIL_API_KEY_EXPIRATION_ENABLED: true
               EMAIL_LOGIN_NOTIFICATION_MODE: browserRecognition
