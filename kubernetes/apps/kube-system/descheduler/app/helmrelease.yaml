@@ -15,8 +15,6 @@ spec:
   values:
     kind: Deployment
     deschedulerPolicy:
-      metricsProviders:
-        - source: KubernetesMetrics
       profiles:
         - name: Default
           pluginConfig:
@@ -29,16 +27,13 @@ spec:
                     - SystemCriticalPods
             - name: LowNodeUtilization
               args:
-                metricsUtilization:
-                  source: KubernetesMetrics
+                useDeviationThresholds: true
                 thresholds:
-                  cpu: 20
-                  memory: 20
-                  pods: 20
+                  memory: 10
+                  pods: 10
                 targetThresholds:
-                  cpu: 50
-                  memory: 50
-                  pods: 50
+                  memory: 10
+                  pods: 10
             - name: RemoveFailedPods
               args:
                 reasons:
