@@ -20,7 +20,6 @@ env:
   FLATE_PATH: ./kubernetes/apps
   # The repo pins every tool in .mise/config.toml; jobs only install the tools they name
   MISE_LOCKFILE: "false"
-  MISE_TASK_RUN_AUTO_INSTALL: "false"
   # renovate: datasource=github-releases depName=home-operations/flate
   FLATE_VERSION: "0.8.1"
   # renovate: datasource=github-releases depName=mitsuhiko/minijinja
@@ -131,7 +130,10 @@ jobs:
       - name: Validate Talos Configs
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
-        run: mise run --tool "talosctl@${TALOS_VERSION}" --tool "github:mitsuhiko/minijinja@${MINIJINJA_VERSION}" //talos:validate
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        run: |
+          mise install "talosctl@${TALOS_VERSION}" "github:mitsuhiko/minijinja@${MINIJINJA_VERSION}"
+          mise run --tool "talosctl@${TALOS_VERSION}" --tool "github:mitsuhiko/minijinja@${MINIJINJA_VERSION}" //talos:validate
 
   zizmor:
     name: Zizmor
