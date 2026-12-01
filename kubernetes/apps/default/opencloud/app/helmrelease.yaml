@@ -129,7 +129,7 @@ spec:
         hostnames:
           - cloud.labx.sh
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-external
             namespace: network
     persistence:
       config-file:
