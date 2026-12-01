@@ -28,7 +28,6 @@ node = "26.13.0"
 oxfmt = "0.75.0"
 shellcheck = "0.11.0"
 talos = "1.15.0-beta.1"
-vals = "latest"
 yq = "4.54.3"
 zizmor = "1.33.1"
 
@@ -52,7 +51,7 @@ arg "[args]" var=#true help="Extra arguments for minijinja-cli"
 '''
 run = '''
 eval "args=(${usage_args:-})"
-minijinja-cli "$usage_file" "${args[@]}" | vals eval -f -
+minijinja-cli "$usage_file" "${args[@]}" | op inject
 '''
 
 [task_config]

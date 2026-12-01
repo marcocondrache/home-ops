@@ -27,12 +27,22 @@ curl -fL --remove-on-error --retry 5 --retry-delay 5 --retry-all-errors --progre
 mise run //:log info "Downloaded Talos" version "$usage_version" schematic "$schematic"
 '''
 
+[tasks.gen-talosconfig]
+description = "Write a talosconfig from the Talos secrets bundle"
+run = '''
+secrets="$(mise run //talos:secrets)"
+talosctl gen config hive https://k8s.labx.internal:6443 --with-secrets /dev/stdin \
+    --output-types talosconfig --output "$TALOSCONFIG" --force <<<"$secrets"
+basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | xargs talosctl config endpoint
+basename -s .yaml.j2 nodes/*/*.yaml.j2 | xargs talosctl config node
+'''
+
 [tasks.reboot-node]
 description = "Reboot a node"
 extends = "node"
 usage = 'arg "<node>" help="Node to reboot"'
 confirm = { message = "Reboot node {{ usage.node }}?", default = "no" }
-run = 'talosctl -n "$usage_node" reboot -m force'
+run = 'talosctl -n "$usage_node" reboot -m powercycle'
 
 [tasks.render-config]
 description = "Render Talos config for a node"
@@ -40,13 +50,13 @@ extends = "node"
 usage = 'arg "<node>" help="Node to render the config for"'
 run = '''
 schematic="$(mise run //talos:schematic-id "$usage_node")"
+secrets="$(mise run //talos:secrets)"
 role="controlplane"
 if [[ -f "nodes/workers/${usage_node}.yaml.j2" ]]; then
     role="workers"
 fi
-secrets="$(mise run //talos:secrets)"
-cluster="$(minijinja-cli cluster.yaml.j2 - -D "schematic=${schematic}" <<<"$secrets")"
-role_patch="$(minijinja-cli "${role}.yaml.j2" - <<<"$secrets")"
+cluster="$(mise run //:template cluster.yaml.j2 - -D "schematic=${schematic}" <<<"$secrets")"
+role_patch="$(mise run //:template "${role}.yaml.j2" - <<<"$secrets")"
 node_patch="$(mise run //:template "nodes/${role}/${usage_node}.yaml.j2")"
 talosctl machineconfig patch <(printf '%s\n' "$cluster") \
     -p @<(printf '%s\n' "$role_patch") \
@@ -63,7 +73,7 @@ arg "[args]" var=#true help="Extra arguments for talosctl reset"
 confirm = { message = "Reset node {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
-talosctl -n "$usage_node" reset --wipe-mode=all --graceful=false "${args[@]}"
+talosctl -n "$usage_node" reset --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL --graceful=false "${args[@]}"
 '''
 
 [tasks.shutdown-node]
@@ -99,7 +109,7 @@ confirm = { message = "Upgrade node {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
 image="$(mise run //talos:render-config "$usage_node" | yq -r -e 'select(.kind == "UnattendedInstallConfig") | .installer.image')"
-talosctl -n "$usage_node" upgrade -i "$image" -m force --timeout=10m "${args[@]}"
+talosctl -n "$usage_node" upgrade -i "$image" -m powercycle --timeout=10m "${args[@]}"
 '''
 
 [tasks.validate]
@@ -115,10 +125,6 @@ for node in nodes/*/*.yaml.j2; do
 done
 '''
 
-[tasks.secrets]
-hide = true
-run = 'vals eval -f secrets.yaml'
-
 [tasks.schematic-id]
 hide = true
 usage = 'arg "[node]"'
@@ -129,3 +135,6 @@ schematic="$(mise run //:template "$file")"
 printf '%s\n' "$schematic" | curl -fsSX POST --data-binary @- "https://factory.talos.dev/schematics" | jq -er '.id'
 '''
 
+[tasks.secrets]
+hide = true
+run = 'op document get talos-secrets --vault hive'
