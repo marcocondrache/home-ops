@@ -29,6 +29,7 @@ spec:
               N8N_EDITOR_BASE_URL: https://n8n.labx.sh/
               N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "false"
               N8N_HOST: n8n.labx.sh
+              N8N_MCP_SERVER_RATE_LIMIT: "0"
               N8N_PORT: &port 5678
               N8N_PROTOCOL: https
               N8N_PROXY_HOPS: "1"
