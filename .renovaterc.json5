@@ -154,14 +154,6 @@
       matchDepNames: ["node", "oxfmt"],
       schedule: ["before 3am on the first day of the month"],
     },
-    // Versioning rules
-    {
-      description: "Silo tags each main build as build-N and ships several a day, so offer them weekly",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/silo-server/silo-server"],
-      versioning: "regex:^build-(?<patch>\\d+)$",
-      schedule: ["before 6am on Monday"],
-    },
     // Labeling rules
     {
       matchUpdateTypes: ["major"],
