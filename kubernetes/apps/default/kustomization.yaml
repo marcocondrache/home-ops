@@ -29,6 +29,7 @@ resources:
   - ./sabnzbd/ks.yaml
   - ./pdf/ks.yaml
   - ./parcels/ks.yaml
+  - ./n8n/ks.yaml
   - ./agregarr/ks.yaml
   - ./chaski/ks.yaml
   - ./smtp-relay/ks.yaml
