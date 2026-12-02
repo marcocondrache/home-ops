@@ -1,6 +1,0 @@
----
-directives:
-  connect-src:
-    - "https://id.labx.sh/"
-  frame-src:
-    - "https://id.labx.sh/"
