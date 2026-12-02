@@ -21,7 +21,7 @@ env:
   # The repo pins every tool in .mise/config.toml; jobs only install the tools they name
   MISE_LOCKFILE: "false"
   # renovate: datasource=github-releases depName=home-operations/flate
-  FLATE_VERSION: "0.8.1"
+  FLATE_VERSION: "0.8.2"
   # renovate: datasource=github-releases depName=mitsuhiko/minijinja
   MINIJINJA_VERSION: "3.1.0"
   # renovate: datasource=custom.talos-factory depName=siderolabs/talos
