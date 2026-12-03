@@ -12,3 +12,6 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app: rook-ceph-mon
+    - fromEntities:
+        - host
+        - remote-node
