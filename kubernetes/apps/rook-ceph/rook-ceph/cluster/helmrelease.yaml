@@ -40,10 +40,9 @@ spec:
         count: 1
       network:
         provider: host
+        # Mons take their address from the network.rook.io/mon-ip node annotation set in talos
         addressRanges:
           public:
-            - 10.0.30.0/24
-          cluster:
             - 169.254.255.0/30
         connections:
           requireMsgr2: true

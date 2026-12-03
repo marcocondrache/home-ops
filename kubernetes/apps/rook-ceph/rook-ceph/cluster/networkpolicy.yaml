@@ -11,4 +11,6 @@ spec:
   ingress:
     - fromEntities:
         - host
-        - remote-node
+    # Cilium only knows the local fast0 address as host; the peer's is world
+    - fromCIDR:
+        - 169.254.255.0/30
