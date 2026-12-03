@@ -9,6 +9,6 @@ spec:
     matchLabels:
       app: rook-ceph.rbd.csi.ceph.com-ctrlplugin
   ingress:
-    - fromEndpoints:
-        - matchLabels:
-            app: rook-ceph-mon
+    - fromEntities:
+        - host
+        - remote-node

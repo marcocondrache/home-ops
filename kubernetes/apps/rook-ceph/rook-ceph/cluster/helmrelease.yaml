@@ -18,6 +18,8 @@ spec:
       cephConfig:
         global:
           osd_pool_default_size: "2"
+          # On host networking the default 6800-7568 range would overlap miroir's DRBD ports (7000+)
+          ms_bind_port_max: "6999"
         mon:
           mon_cluster_log_level: info
           mon_osd_min_down_reporters: "1"
@@ -26,13 +28,23 @@ spec:
       csi:
         cephfs:
           kernelMountOptions: ms_mode=prefer-crc
+        readAffinity:
+          enabled: true
       dashboard:
+        # The non-SSL default, 7000, is miroir's DRBD port base
+        port: 8080
         urlPrefix: /
         ssl: false
         prometheusEndpoint: http://vmsingle-victoria-metrics.o11y.svc.cluster.local:8428
       mon:
         count: 1
       network:
+        provider: host
+        addressRanges:
+          public:
+            - 10.0.30.0/24
+          cluster:
+            - 169.254.255.0/30
         connections:
           requireMsgr2: true
       resources:
