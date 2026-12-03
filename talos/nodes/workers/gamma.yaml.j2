@@ -3,6 +3,8 @@ apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
   topology.kubernetes.io/zone: m
+annotations:
+  network.rook.io/mon-ip: 169.254.255.2
 ---
 apiVersion: v1alpha1
 kind: DummyLinkConfig
