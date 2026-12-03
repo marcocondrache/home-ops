@@ -42,8 +42,14 @@ parent: bond0
 mtu: 9000
 ---
 apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: tb0
+selector:
+  match: link.driver == "thunderbolt-net"
+---
+apiVersion: v1alpha1
 kind: LinkConfig
-name: thunderbolt0
+name: tb0
 up: true
 mtu: 65520
 ---
