@@ -3,6 +3,8 @@ apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
   topology.kubernetes.io/zone: m
+annotations:
+  miroir.home-operations.com/address: 169.254.255.1
 ---
 apiVersion: v1alpha1
 kind: DummyLinkConfig
