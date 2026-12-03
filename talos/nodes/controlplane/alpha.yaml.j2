@@ -3,3 +3,9 @@ apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
   topology.kubernetes.io/zone: m
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: thunderbolt0
+addresses:
+  - address: 169.254.255.1/30
