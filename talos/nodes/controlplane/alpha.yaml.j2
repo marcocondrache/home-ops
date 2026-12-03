@@ -5,7 +5,24 @@ labels:
   topology.kubernetes.io/zone: m
 ---
 apiVersion: v1alpha1
+kind: DummyLinkConfig
+name: fast0
+addresses:
+  - address: 169.254.255.1/32
+---
+apiVersion: v1alpha1
 kind: LinkConfig
 name: tb0
-addresses:
-  - address: 169.254.255.1/30
+routes:
+  - destination: 169.254.255.2/32
+    source: 169.254.255.1
+    metric: 1024
+---
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+routes:
+  - destination: 169.254.255.2/32
+    gateway: 10.0.30.22
+    source: 169.254.255.1
+    metric: 2048
