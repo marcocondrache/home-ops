@@ -42,6 +42,12 @@ parent: bond0
 mtu: 9000
 ---
 apiVersion: v1alpha1
+kind: LinkConfig
+name: thunderbolt0
+up: true
+mtu: 65520
+---
+apiVersion: v1alpha1
 kind: ResolverConfig
 searchDomains:
   domains: []
@@ -116,6 +122,14 @@ name: drbd_transport_tcp
 apiVersion: v1alpha1
 kind: KernelModuleConfig
 name: nbd
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: thunderbolt
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: thunderbolt_net
 ---
 apiVersion: v1alpha1
 kind: SysctlConfig
