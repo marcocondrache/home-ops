@@ -231,6 +231,12 @@ spec:
         k8sCollector:
           decolorizeFields:
             - _msg
+          # Replaces the defaults (message, msg, log); 1Password Connect writes log_message.
+          msgFields:
+            - message
+            - msg
+            - log
+            - log_message
           streamFields:
             - kubernetes.pod_name
             - kubernetes.pod_namespace
