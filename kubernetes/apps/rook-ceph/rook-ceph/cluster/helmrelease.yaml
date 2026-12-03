@@ -18,6 +18,7 @@ spec:
       cephConfig:
         global:
           osd_pool_default_size: "2"
+          ms_bind_port_max: "6999" # keep clear of miroir drbd ports (7000+) now that ceph is on the host network
         mon:
           mon_cluster_log_level: info
           mon_osd_min_down_reporters: "1"
@@ -27,6 +28,7 @@ spec:
         cephfs:
           kernelMountOptions: ms_mode=prefer-crc
       dashboard:
+        port: 8080
         urlPrefix: /
         ssl: false
         prometheusEndpoint: http://vmsingle-victoria-metrics.o11y.svc.cluster.local:8428
