@@ -101,5 +101,9 @@ spec:
           - name: envoy-internal
             namespace: network
     persistence:
+      cache:
+        type: emptyDir
+        globalMounts:
+          - path: /config/.cache
       tmp:
         type: emptyDir
