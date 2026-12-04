@@ -25,7 +25,6 @@ spec:
     - name: http
       protocol: HTTP
       port: 8080
-      hostname: mcp.labx.sh
       allowedRoutes:
         namespaces:
           from: All
