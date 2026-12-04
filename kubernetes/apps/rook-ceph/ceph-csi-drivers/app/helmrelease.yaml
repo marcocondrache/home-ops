@@ -30,14 +30,14 @@ spec:
               limits:
                 memory: 1Gi
               requests:
-                cpu: 250m
-                memory: 512Mi
+                cpu: 25m
+                memory: 256Mi
             registrar:
               limits:
                 memory: 256Mi
               requests:
-                cpu: 50m
-                memory: 128Mi
+                cpu: 10m
+                memory: 32Mi
         controllerPlugin:
           priorityClassName: system-cluster-critical
           resources:
@@ -45,36 +45,37 @@ spec:
               limits:
                 memory: 256Mi
               requests:
-                cpu: 100m
+                cpu: 10m
                 memory: 128Mi
             omapGenerator:
               limits:
                 memory: 1Gi
               requests:
-                cpu: 250m
+                cpu: 25m
                 memory: 512Mi
             plugin:
               limits:
                 memory: 1Gi
               requests:
-                memory: 512Mi
+                cpu: 10m
+                memory: 128Mi
             provisioner:
               limits:
                 memory: 256Mi
               requests:
-                cpu: 100m
+                cpu: 10m
                 memory: 128Mi
             resizer:
               limits:
                 memory: 256Mi
               requests:
-                cpu: 100m
+                cpu: 10m
                 memory: 128Mi
             snapshotter:
               limits:
                 memory: 256Mi
               requests:
-                cpu: 100m
+                cpu: 10m
                 memory: 128Mi
     drivers:
       rbd:
