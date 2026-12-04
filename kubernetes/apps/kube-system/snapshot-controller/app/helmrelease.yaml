@@ -14,6 +14,11 @@ spec:
   interval: 1h
   values:
     replicaCount: 2
+    controller:
+      extraArgs:
+        - --leader-election-lease-duration=60s
+        - --leader-election-renew-deadline=40s
+        - --leader-election-retry-period=10s
     monitoring:
       serviceMonitor:
         enabled: true

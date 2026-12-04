@@ -13,6 +13,10 @@ spec:
         tag: 0.64.0
   interval: 1h
   values:
+    extraArgs:
+      - --leader-election-lease-duration=60s
+      - --leader-election-renew-deadline=40s
+      - --leader-election-retry-period=10s
     serviceMonitor:
       create: true
     web:

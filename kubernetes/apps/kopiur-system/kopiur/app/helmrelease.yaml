@@ -21,6 +21,12 @@ spec:
     extraVolumeMounts:
       - name: repo
         mountPath: /repo
+    leaderElection:
+      timings:
+        leaseDurationSeconds: 60
+        renewDeadlineSeconds: 40
+        renewPeriodSeconds: 10
+        retryPeriodSeconds: 10
     monitoring:
       dashboards:
         enabled: true

@@ -24,3 +24,7 @@ spec:
           kubernetes:
             deploy:
               type: GatewayNamespace
+            leaderElection:
+              leaseDuration: 60s
+              renewDeadline: 40s
+              retryPeriod: 10s

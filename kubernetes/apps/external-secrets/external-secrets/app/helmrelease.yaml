@@ -14,6 +14,9 @@ spec:
   interval: 1h
   values:
     leaderElect: true
+    leaderElectionLeaseDuration: 60s
+    leaderElectionRenewDeadline: 40s
+    leaderElectionRetryPeriod: 10s
     serviceMonitor:
       enabled: true
     grafanaDashboard:
