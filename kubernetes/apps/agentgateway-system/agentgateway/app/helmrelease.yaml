@@ -13,6 +13,11 @@ spec:
         tag: v1.8.1
   interval: 1h
   values:
+    controller:
+      extraEnv:
+        AGW_DISABLE_LEADER_ELECTION: "true"
+      strategy:
+        type: Recreate
     resources:
       requests:
         cpu: 10m

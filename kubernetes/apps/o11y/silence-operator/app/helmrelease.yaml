@@ -14,5 +14,9 @@ spec:
   interval: 1h
   values:
     alertmanagerAddress: http://vmalertmanager-victoria-metrics.o11y.svc.cluster.local:9093
+    extraArgs:
+      - --leader-elect=false
+    strategy:
+      type: Recreate
     networkPolicy:
       enabled: false

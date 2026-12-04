@@ -13,6 +13,10 @@ spec:
         tag: 0.64.0
   interval: 1h
   values:
+    extraArgs:
+      - --enable-leader-election=false
+    strategy:
+      type: Recreate
     serviceMonitor:
       create: true
     web:

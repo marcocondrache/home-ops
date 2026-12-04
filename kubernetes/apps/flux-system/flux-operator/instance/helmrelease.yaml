@@ -129,3 +129,14 @@ spec:
             target:
               kind: Deployment
               name: kustomize-controller
+          - # Single replicas need no leader election, but must never overlap during rollouts
+            patch: |-
+              - op: add
+                path: /spec/template/spec/containers/0/args/-
+                value: --enable-leader-election=false
+              - op: add
+                path: /spec/strategy
+                value:
+                  type: Recreate
+            target:
+              kind: Deployment
