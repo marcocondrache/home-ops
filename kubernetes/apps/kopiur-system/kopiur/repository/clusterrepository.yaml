@@ -33,6 +33,11 @@ spec:
         jitter: 1h
   moverDefaults:
     cache:
+      # Snapshot-delete and maintenance Jobs only get a warm cache PVC from these
+      # defaults; with an emptyDir each run pulled ~200 MB of index onto the node disk.
+      mode: Persistent
+      capacity: 5Gi
+      storageClassName: miroir-replicated
       # Every cache PVC is 5Gi or larger (KOPIUR_CAPACITY default). Kopia's own
       # defaults are 5000 MiB per budget, larger than the whole PVC, so the
       # sweeper never runs and the cache fills the volume. The metadata budget

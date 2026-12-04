@@ -21,6 +21,7 @@ spec:
           ms_bind_port_max: "6999" # keep clear of miroir drbd ports (7000+) now that ceph is on the host network
         mon:
           mon_cluster_log_level: info
+          mon_compact_on_trim: "false" # each trim rewrote the whole ~65 MB store, ~75 GB/day on alpha's system disk
           mon_osd_min_down_reporters: "1"
       cleanupPolicy:
         wipeDevicesFromOtherClusters: true
