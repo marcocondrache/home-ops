@@ -26,8 +26,6 @@ releases:
     set:
       - name: hubble.relay.enabled
         value: false
-      - name: hubble.ui.enabled
-        value: false
     hooks:
       - # Wait for CRDs to be available
         command: kubectl
