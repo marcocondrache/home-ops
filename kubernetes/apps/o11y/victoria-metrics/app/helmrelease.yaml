@@ -169,9 +169,10 @@ spec:
           promscrape.dropOriginalLabels: "true"
           # kube-apiserver serves about 13 MB of metrics, close to the 16 MiB default
           promscrape.maxScrapeSize: 32MiB
-        # Clamp the intervals that other charts set on their monitors to the 20s default
-        maxScrapeInterval: 20s
-        minScrapeInterval: 20s
+        # Clamp every monitor to one 1m interval; finer resolution only cost SSD writes
+        maxScrapeInterval: 1m
+        minScrapeInterval: 1m
+        scrapeInterval: 1m
         # A CPU request stops the operator from adding its default CPU limit
         resources:
           requests:
@@ -188,6 +189,9 @@ spec:
           - name: envoy-internal
             namespace: network
       spec:
+        extraArgs:
+          # Fewer, larger parts on disk mean far less merge rewriting; an unclean stop loses at most this window
+          inmemoryDataFlushInterval: 1m
         resources:
           requests:
             cpu: 150m
@@ -214,6 +218,8 @@ spec:
           - name: envoy-internal
             namespace: network
       spec:
+        extraArgs:
+          inmemoryDataFlushInterval: 1m
         retentionMaxDiskSpaceUsageBytes: 45GiB
         retentionPeriod: 90d
         storage:
