@@ -58,6 +58,17 @@ jobs:
           mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate diff images -o json >> $GITHUB_OUTPUT
           echo 'EOF' >> $GITHUB_OUTPUT
 
+      - name: Reject Docker Hub Images
+        env:
+          IMAGES: ${{ steps.extract.outputs.images }}
+        run: |
+          hub=$(jq -r '.[] | select((contains("/") | not) or (split("/")[0] | test("[.:]") | not) or test("^(index\\.|registry-1\\.)?docker\\.io/"))' <<< "$IMAGES")
+          if [ -n "$hub" ]; then
+            echo "::error::Pull these Docker Hub images through mirror.gcr.io instead:"
+            echo "$hub"
+            exit 1
+          fi
+
   pull-images:
     if: >-
       ${{
