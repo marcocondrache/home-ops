@@ -67,6 +67,10 @@ spec:
     monitoring:
       enabled: true
       createPrometheusRules: true
+      prometheusRuleOverrides:
+        # thunderbolt-net drops a few frames in short bursts on the near-idle usb4 link
+        CephNodeNetworkPacketErrors:
+          for: 15m
     toolbox:
       enabled: true
     route:
