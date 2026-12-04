@@ -28,11 +28,19 @@ spec:
       csi:
         cephfs:
           kernelMountOptions: ms_mode=prefer-crc
+        # both nodes hold a full replica, so krbd can always read from the local osd
+        readAffinity:
+          enabled: true
+          crushLocationLabels: ["kubernetes.io/hostname"]
       dashboard:
         port: 8080
         urlPrefix: /
         ssl: false
         prometheusEndpoint: http://vmsingle-victoria-metrics.o11y.svc.cluster.local:8428
+      logCollector:
+        enabled: false
+      mgr:
+        count: 1 # a standby buys nothing with a single mon
       mon:
         count: 1
       network:
@@ -42,10 +50,32 @@ spec:
           cluster: ["169.254.255.0/24"]
         connections:
           requireMsgr2: true
+      # chart defaults reserve whole cores for daemons that idle at 10-30m; memory requests stay
+      # as they are because ceph derives osd_memory_target from the osd one
       resources:
+        mgr:
+          requests:
+            cpu: 50m
+        mgr-sidecar:
+          requests:
+            cpu: 10m
+        mon:
+          requests:
+            cpu: 100m
         osd:
+          requests:
+            cpu: 100m
           limits:
             memory: 8Gi # Required for bootstrap
+        prepareosd:
+          requests:
+            cpu: 50m
+        crashcollector:
+          requests:
+            cpu: 10m
+        exporter:
+          requests:
+            cpu: 10m
       security:
         cephx:
           allowedCiphers: [aes256k]
@@ -73,6 +103,9 @@ spec:
           for: 15m
     toolbox:
       enabled: true
+      resources:
+        requests:
+          cpu: 10m
     route:
       dashboard:
         host:
@@ -93,8 +126,6 @@ spec:
           mountOptions:
             - discard
           parameters:
-            compression_algorithm: zstd
-            compression_mode: passive
             csi.storage.k8s.io/controller-expand-secret-name: rook-csi-rbd-provisioner
             csi.storage.k8s.io/controller-expand-secret-namespace: "{{ .Release.Namespace }}"
             csi.storage.k8s.io/controller-publish-secret-name: rook-csi-rbd-provisioner
