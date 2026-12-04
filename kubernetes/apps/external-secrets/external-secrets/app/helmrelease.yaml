@@ -13,7 +13,15 @@ spec:
         tag: 2.15.0
   interval: 1h
   values:
-    leaderElect: true
+    leaderElect: false
+    rbac:
+      leaderElection:
+        create: false
+    strategy:
+      type: Recreate
+    certController:
+      strategy:
+        type: Recreate
     serviceMonitor:
       enabled: true
     grafanaDashboard:

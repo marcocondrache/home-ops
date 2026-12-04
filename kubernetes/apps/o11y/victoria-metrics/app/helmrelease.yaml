@@ -27,6 +27,11 @@ spec:
           enabled: false
       operator:
         enable_converter_ownership: true
+      extraArgs:
+        leader-elect: "false"
+      strategy:
+        type: Recreate
+        rollingUpdate: null
     grafana:
       enabled: false
     defaultDashboards:
