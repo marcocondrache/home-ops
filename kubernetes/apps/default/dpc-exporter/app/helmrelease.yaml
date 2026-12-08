@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: ghcr.io/marcocondrache/dpc-exporter
-              tag: 1.1.12@sha256:c6b27630a9424a41c0eb561fe4c9523aa9d6f2a92949d0d6cf6a2e96536fb70b
+              tag: 1.1.13@sha256:a4d977d86a229276fd7e0531a50e14d98c6d1ea8303500ee3118576d64486f33
             env:
               RADIUS_KM: "4"
               TZ: Europe/Rome
