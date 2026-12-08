@@ -53,6 +53,16 @@ spec:
                                 install:
                                   crds: CreateReplace
                                 maxHistory: 2
+                                postRenderers:
+                                  - kustomize:
+                                      patches:
+                                        - # Old ReplicaSets only serve kubectl rollout undo; rollbacks here are git reverts
+                                          patch: |-
+                                            - op: add
+                                              path: /spec/revisionHistoryLimit
+                                              value: 3
+                                          target:
+                                            kind: Deployment
                                 rollback:
                                   cleanupOnFail: true
                                 upgrade:
