@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/plhery/universal-parcel-scraper
-              tag: 0.1509.8@sha256:cce7728432ab12b411bf8dffe203f7eb51b4def2313bd7eb481beaeb8dc8ecf3
+              tag: 0.1636.0@sha256:4cc0dfd1af751d570d86b295e836ceb6fefd6008a35e5a65fc2d4035cdbc7bc8
             env:
               HOME: /tmp
               PORT: &port 8080
