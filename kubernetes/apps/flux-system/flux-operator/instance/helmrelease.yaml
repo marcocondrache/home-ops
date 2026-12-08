@@ -52,6 +52,7 @@ spec:
                               spec:
                                 install:
                                   crds: CreateReplace
+                                maxHistory: 2
                                 rollback:
                                   cleanupOnFail: true
                                 upgrade:
