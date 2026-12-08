@@ -87,16 +87,6 @@
       minimumGroupSize: 2,
     },
     {
-      description: "Agent Sandbox Group",
-      groupName: "agent-sandbox",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["/agent-sandbox/"],
-      group: {
-        commitMessageTopic: "{{{groupName}}} group",
-      },
-      minimumGroupSize: 2,
-    },
-    {
       description: "Flux Operator Group",
       groupName: "flux-operator",
       matchDatasources: ["docker"],
