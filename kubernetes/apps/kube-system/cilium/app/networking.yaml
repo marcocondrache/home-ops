@@ -7,7 +7,8 @@ metadata:
 spec:
   allowFirstLastIPs: "No"
   blocks:
-    - cidr: 10.0.30.0/24
+    - start: 10.0.30.20 # kube-api, the only address used on the node subnet
+      stop: 10.0.30.20
     - cidr: 10.0.90.0/24
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumbgpadvertisement_v2.json
@@ -33,6 +34,9 @@ kind: CiliumBGPPeerConfig
 metadata:
   name: l3-bgp-peer-config-ipv4
 spec:
+  gracefulRestart:
+    enabled: true
+    restartTimeSeconds: 60
   timers:
     holdTimeSeconds: 9
     keepAliveTimeSeconds: 3
