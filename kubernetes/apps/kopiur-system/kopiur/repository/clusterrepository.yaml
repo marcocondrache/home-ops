@@ -23,6 +23,9 @@ spec:
       key: KOPIA_PASSWORD
   execution:
     mode: Central
+  health:
+    probe:
+      interval: 6h
   maintenance:
     schedule:
       quick:
