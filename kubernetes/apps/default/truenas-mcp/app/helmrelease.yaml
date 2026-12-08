@@ -1,0 +1,94 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: truenas-mcp
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
+  interval: 1h
+  values:
+    controllers:
+      truenas-mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          copy-binary:
+            image:
+              repository: ghcr.io/marcocondrache/truenas-mcp
+              tag: 1.0.1@sha256:82fde9d13950f9a780a72cbe5c6d569aeb69c809754ac6bb65e803297e0de767
+            command: ["cp", "/usr/local/bin/truenas-mcp", "/truenas/truenas-mcp"]
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+        containers:
+          # Not a kmcp MCPServer: its stdio adapter is agentgateway 0.9.0, which never ends the
+          # truenas-mcp process of a disconnected client. Newer musl builds that kmcp could inject
+          # (up to 1.3.1) answer expired sessions with a 400, so clients don't reconnect.
+          app:
+            image:
+              repository: cr.agentgateway.dev/agentgateway
+              tag: v1.8.1@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695
+            args: ["-f", "/config/config.yaml"]
+            env:
+              TRUENAS_MCP_READ_ONLY: "1"
+              # The NAS serves the self-signed iX certificate for localhost only. Swap this for
+              # TRUENAS_TLS_PIN once a release ships pin support; the two can't be set together.
+              TRUENAS_INSECURE: "1"
+              TRUENAS_URL: nas.labx.internal
+              TZ: Europe/Rome
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+            securityContext: *securityContext
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 256Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65533
+    service:
+      app:
+        ports:
+          http:
+            port: 3000
+    configMaps:
+      config:
+        data:
+          config.yaml: |-
+            binds:
+              - port: 3000
+                listeners:
+                  - routes:
+                      - backends:
+                          - mcp:
+                              targets:
+                                - name: truenas-mcp
+                                  stdio:
+                                    cmd: /truenas/truenas-mcp
+    persistence:
+      config-file:
+        type: configMap
+        identifier: config
+        advancedMounts:
+          truenas-mcp:
+            app:
+              - path: /config/config.yaml
+                subPath: config.yaml
+      truenas:
+        type: emptyDir

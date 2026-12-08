@@ -5,9 +5,6 @@ kind: Kustomization
 metadata:
   name: truenas-mcp
 spec:
-  dependsOn:
-    - name: kmcp
-      namespace: kmcp-system
   interval: 1h
   path: ./kubernetes/apps/default/truenas-mcp/app
   prune: true
