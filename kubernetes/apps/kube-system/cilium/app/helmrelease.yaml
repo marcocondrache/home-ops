@@ -32,7 +32,7 @@ spec:
       exclusive: false
     dashboards:
       enabled: true
-    devices: bond+
+    devices: bond0
     enableIPv4BIGTCP: true
     enableIPv6BIGTCP: true
     endpointRoutes:
