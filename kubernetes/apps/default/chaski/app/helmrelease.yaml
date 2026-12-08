@@ -12,7 +12,6 @@ spec:
         tag: 0.5.5
   interval: 1h
   values:
-    replicaCount: 2
     deploymentAnnotations:
       reloader.stakater.com/auto: "true"
     env:

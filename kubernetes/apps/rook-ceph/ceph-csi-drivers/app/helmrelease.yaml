@@ -80,7 +80,7 @@ spec:
     drivers:
       rbd:
         name: rook-ceph.rbd.csi.ceph.com
-        # Chart defaults render grpcTimeout 30, replicas 1, snapshotPolicy none and
+        # Chart defaults render grpcTimeout 30, snapshotPolicy none and
         # log rotation on
         grpcTimeout: 150
         snapshotPolicy: volumeGroupSnapshot
@@ -93,7 +93,6 @@ spec:
           containerExtraArgs:
             csi-provisioner:
               - --feature-gates=CrossNamespaceVolumeDataSource=true
-          replicas: 2
       cephfs:
         enabled: false
         name: rook-ceph.cephfs.csi.ceph.com
