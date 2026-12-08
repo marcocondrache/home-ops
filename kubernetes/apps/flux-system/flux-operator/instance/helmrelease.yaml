@@ -56,8 +56,7 @@ spec:
                                 postRenderers:
                                   - kustomize:
                                       patches:
-                                        - # Old ReplicaSets only serve kubectl rollout undo; rollbacks here are git reverts
-                                          patch: |-
+                                        - patch: |-
                                             - op: add
                                               path: /spec/revisionHistoryLimit
                                               value: 3
