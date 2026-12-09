@@ -21,6 +21,7 @@ spec:
       datapathMode: netkit
       masquerade: true
       preallocateMaps: true
+      vlanBypass: [4] # iot vlan, bond0.4 is the multus macvlan parent and not a cilium device
     bpfClockProbe: true
     bgpControlPlane:
       enabled: true
