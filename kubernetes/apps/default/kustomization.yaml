@@ -34,4 +34,3 @@ resources:
   - ./smtp-relay/ks.yaml
   - ./unifi-mcp/ks.yaml
   - ./actual/ks.yaml
-  - ./nido/ks.yaml
