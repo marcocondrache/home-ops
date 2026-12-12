@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/marcocondrache/nido
-              tag: 1.0.0@sha256:65b281b39f56e40d89c9b61c3667478609de473471ce71fdf20e027293764ac1
+              tag: 1.0.1@sha256:5fbf29674ef484b6b26422f953369d8d92462e31a301e13d4e9c0c66bdc35d59
             probes:
               liveness: &probes
                 enabled: true
