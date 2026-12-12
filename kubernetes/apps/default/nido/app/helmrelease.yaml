@@ -15,8 +15,6 @@ spec:
   values:
     controllers:
       nido:
-        replicas: 2
-        strategy: RollingUpdate
         containers:
           app:
             image:
