@@ -9,6 +9,8 @@ metadata:
 spec:
   type: OCIArtifactTag
   url: oci://ghcr.io/marcocondrache/nido
+  secretRef:
+    name: nido-pull-secret
   filter:
     semver: ">=1.0.0"
     limit: 1

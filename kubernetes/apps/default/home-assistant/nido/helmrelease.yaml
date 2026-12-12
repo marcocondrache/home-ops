@@ -46,6 +46,8 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
     defaultPodOptions:
+      imagePullSecrets:
+        - name: nido-pull-secret
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
