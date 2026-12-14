@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: nido
+  name: quadro
 spec:
   chart:
     kind: OCIRepository
@@ -14,16 +14,16 @@ spec:
   interval: 1h
   valuesFrom:
     - kind: ConfigMap
-      name: nido-image
+      name: quadro-image
       valuesKey: tag
-      targetPath: controllers.nido.containers.app.image.tag
+      targetPath: controllers.quadro.containers.app.image.tag
   values:
     controllers:
-      nido:
+      quadro:
         containers:
           app:
             image:
-              repository: ghcr.io/marcocondrache/nido
+              repository: ghcr.io/marcocondrache/quadro
             probes:
               liveness: &probes
                 enabled: true
@@ -47,7 +47,7 @@ spec:
               capabilities: { drop: ["ALL"] }
     defaultPodOptions:
       imagePullSecrets:
-        - name: nido-pull-secret
+        - name: quadro-pull-secret
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
@@ -64,7 +64,7 @@ spec:
             path: /healthz
         hostnames:
           - "{{ .Release.Name }}.labx.sh"
-        # Public like Home Assistant: the companion app loads the panel from outside the house too.
+        # Public like Home Assistant, so it works from outside the house too.
         parentRefs:
           - name: envoy-external
             namespace: network

@@ -3,14 +3,14 @@
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSetInputProvider
 metadata:
-  name: nido-image
+  name: quadro-image
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 5m
 spec:
   type: OCIArtifactTag
-  url: oci://ghcr.io/marcocondrache/nido
+  url: oci://ghcr.io/marcocondrache/quadro
   secretRef:
-    name: nido-pull-secret
+    name: quadro-pull-secret
   filter:
     semver: ">=1.0.0"
     limit: 1
@@ -19,15 +19,15 @@ spec:
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSet
 metadata:
-  name: nido-image
+  name: quadro-image
 spec:
   inputsFrom:
-    - name: nido-image
+    - name: quadro-image
   resources:
     - apiVersion: v1
       kind: ConfigMap
       metadata:
-        name: nido-image
+        name: quadro-image
         namespace: default
       data:
         tag: << inputs.tag >>@<< inputs.digest >>
