@@ -68,6 +68,18 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+    configMaps:
+      config:
+        data:
+          config.json: |
+            { "hassUrl": "https://hass.labx.sh" }
     persistence:
+      config:
+        type: configMap
+        identifier: config
+        globalMounts:
+          - path: /usr/share/nginx/html/config.json
+            subPath: config.json
+            readOnly: true
       tmp:
         type: emptyDir
