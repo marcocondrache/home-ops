@@ -14,6 +14,15 @@ spec:
   filter:
     semver: ">=1.0.0"
     limit: 1
+# Flate cannot read quadro-pull-secret, which ExternalSecret creates in the
+# cluster, so it cannot list the private GHCR tags and the HelmRelease stays
+# blocked. These inputs are only for that offline render. The CRD stores
+# status on a subresource, so Flux drops them on apply and the operator
+# replaces them with the tag it reads from the registry.
+status:
+  exportedInputs:
+    - tag: "1.0.0"
+      digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/fluxcd.controlplane.io/resourceset_v1.json
 apiVersion: fluxcd.controlplane.io/v1
