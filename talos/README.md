@@ -46,8 +46,27 @@ The schematic defines the Image Factory build (system extensions, kernel args). 
 the `UnattendedInstallConfig` installer image and used by `download-image` and `upgrade-node`.
 
 Resolution is per node: `schematics/<node>.yaml.j2` wins when present, otherwise the shared
-`schematic.yaml.j2` applies. Overrides are complete files, not deltas; they exist for nodes
-whose hardware diverges from the fleet. No overrides exist today.
+`schematic.yaml.j2` applies. Overrides are complete files, not deltas, so a change to the shared
+schematic has to be repeated in them. Only `gamma` has one, which adds `libvirtd`.
+
+## Virtual machines
+
+`gamma` runs virtual machines with [Talos Hypervisor](https://docs.siderolabs.com/hypervisor/overview/what-is-talos-hypervisor).
+Kubernetes doesn't see them, so `WorkloadResourceConfig` in its node file splits the memory between
+pods and virtual machines. Their disks and images are directories on `EPHEMERAL`: they have no
+replicas, and `reset-node` wipes them.
+
+Virtual machines attach to `bond0.10`, the `agents` VLAN. Cilium drops tagged frames on `bond0` unless
+the VLAN is in its `bpf.vlanBypass`.
+
+The extension comes with the installer image, so upgrade the node before you apply its config:
+
+```sh
+mise run //talos:upgrade-node gamma
+mise run //talos:apply-node gamma
+talosctl -n gamma get storagepoolstatuses
+talosctl -n gamma get contentlibrarystatuses
+```
 
 ## Gotchas
 
