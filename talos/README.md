@@ -59,14 +59,33 @@ replicas, and `reset-node` wipes them.
 Virtual machines attach to `bond0.10`, the `agents` VLAN. Cilium drops tagged frames on `bond0` unless
 the VLAN is in its `bpf.vlanBypass`.
 
-The extension comes with the installer image, so upgrade the node before you apply its config:
+The extension comes with the installer image, so upgrade the node before you apply its config. The
+first upgrade doesn't finish by itself: libvirt waits for the `passwd` and `group` files in that
+config, so the node stays in `booting` and cordoned. Apply the config from a second terminal once the
+node is back:
 
 ```sh
 mise run //talos:upgrade-node gamma
-mise run //talos:apply-node gamma
+mise run //talos:apply-node gamma # in a second terminal
 talosctl -n gamma get storagepoolstatuses
 talosctl -n gamma get contentlibrarystatuses
 ```
+
+### hivebox
+
+`hivebox` is an always-on NixOS devbox. The guest's configuration and install steps are in
+[nix-config](https://github.com/marcocondrache/nix-config). It waits in `pending` until the NixOS
+installer is in the `images` library, so upload that before the first apply:
+
+```sh
+curl -fLo nixos-minimal.iso https://channels.nixos.org/nixos-unstable/latest-nixos-minimal-x86_64-linux.iso
+talosctl -n gamma hypervisor content-library upload images nixos-minimal.iso
+mise run //talos:apply-node gamma
+talosctl -n gamma get virtualmachinestatuses
+```
+
+The installer needs a screen: `talosctl -n gamma hypervisor vnc hivebox` opens the console on a
+local port for a VNC viewer. A disk can grow but never shrink.
 
 ## Gotchas
 
