@@ -85,3 +85,38 @@ kind: StoragePoolConfig
 name: vms
 volume:
   name: vm-disks
+---
+apiVersion: v1alpha1
+kind: VirtualMachineConfig
+name: hivebox
+powerState: running
+cpu:
+  count: 8
+memory:
+  size: 16GiB
+firmware:
+  type: uefi
+disks:
+  - name: root
+    pool: vms
+    size: 200GiB
+    bootOrder: 1
+    provision:
+      blank: {}
+  # Only boots while root is empty
+  - name: installer
+    type: cdrom
+    pool: vms
+    bootOrder: 2
+    provision:
+      fromImage:
+        library: images
+        file: nixos-minimal.iso
+console:
+  vnc:
+    enabled: true
+networking:
+  interfaces:
+    - name: nic0
+      link: bond0.10
+      hardwareAddr: 52:54:00:0a:00:0a
