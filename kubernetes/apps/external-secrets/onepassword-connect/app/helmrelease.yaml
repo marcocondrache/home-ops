@@ -18,11 +18,11 @@ spec:
         reloader.stakater.com/auto: "true"
       api:
         httpPort: 80
-        imageRepository: ghcr.io/1password/connect-api
+        imageRepository: mirror.gcr.io/1password/connect-api
         logLevel: warn
         serviceMonitor:
           enabled: true
       credentialsName: onepassword-connect-credentials-secret
       sync:
-        imageRepository: ghcr.io/1password/connect-sync
+        imageRepository: mirror.gcr.io/1password/connect-sync
         logLevel: warn
