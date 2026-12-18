@@ -1,0 +1,11 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agents
+
+resources:
+  # Without github-status, whose token any pod created in this namespace could mount
+  - ../../components/alerts/alertmanager
+  - ./namespace.yaml
+  - ./bots-computers/ks.yaml

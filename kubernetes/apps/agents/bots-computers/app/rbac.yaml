@@ -1,0 +1,25 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: bots-computers
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["create", "get", "list", "watch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["create", "get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bots-computers
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: bots-computers
+subjects:
+  - kind: ServiceAccount
+    name: rakazo
+    namespace: default

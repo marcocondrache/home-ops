@@ -18,6 +18,15 @@
       datasourceTemplate: "docker",
       depTypeTemplate: "HelmChart",
     },
+    {
+      description: "Process images that HelmRelease values pass in an environment variable",
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)helmrelease\\.yaml$/"],
+      matchStrings: [
+        "_IMAGE: (?<depName>[^\\s:]+):(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]+)",
+      ],
+      datasourceTemplate: "docker",
+    },
   ],
   packageRules: [
     // Auto-merge rules
@@ -119,6 +128,16 @@
       matchDepNames: ["!node", "!oxfmt"],
       groupName: "mise tools",
       groupSlug: "mise-tools",
+    },
+    {
+      description: "Rakazo Group",
+      groupName: "rakazo",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/elie222/rakazo/"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      minimumGroupSize: 2,
     },
     {
       description: "Rook-Ceph Group",
