@@ -33,6 +33,7 @@ spec:
             CONTENT_ENCRYPTION: "on"
             DATA_DIR: &data /data
             EMAIL_PROVIDER: none
+            MCP_ALLOW_PRIVATE_ENDPOINT: "true"
             SANDBOX_PROVIDER: none
             SECRET_STORE: encrypted
             SIGNUPS_ENABLED: "false"
