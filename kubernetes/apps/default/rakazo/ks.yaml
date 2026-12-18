@@ -10,6 +10,8 @@ spec:
     - ../../../../components/postgres
   dependsOn:
     - name: postgres
+    - name: bots-computers
+      namespace: agents
   interval: 1h
   path: ./kubernetes/apps/default/rakazo/app
   postBuild:
