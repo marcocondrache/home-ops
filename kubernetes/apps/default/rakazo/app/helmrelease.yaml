@@ -85,6 +85,7 @@ spec:
             env:
               API_HOST: "0.0.0.0"
               API_PORT: &apiPort 3100
+              AUTH_PASSWORD_ENABLED: "false"
               DATABASE_PASSWORD: *databasePassword
               DATABASE_URL: *databaseUrl
               OIDC_ISSUER: https://id.labx.sh
