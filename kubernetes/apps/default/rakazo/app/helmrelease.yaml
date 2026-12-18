@@ -1,0 +1,234 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: rakazo
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.4.0
+  interval: 1h
+  values:
+    controllers:
+      rakazo:
+        type: statefulset
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          # The worker finishes its running turns before it exits
+          terminationGracePeriodSeconds: 300
+        defaultContainerOptionsStrategy: merge
+        defaultContainerOptions:
+          image:
+            repository: ghcr.io/elie222/rakazo/app
+            tag: v0.35.0@sha256:b3aebb5ec1e49817987a0456bf8b10c33c78cf0d9b1a0cb17d18ff6634dff085
+          env:
+            AGENT_RUNTIME: pi
+            API_URL: &url https://rakazo.labx.sh
+            BETTER_AUTH_URL: *url
+            CONTENT_ENCRYPTION: "on"
+            DATA_DIR: &data /data
+            EMAIL_PROVIDER: none
+            SANDBOX_PROVIDER: none
+            SECRET_STORE: encrypted
+            SIGNUPS_ENABLED: "false"
+            TZ: Europe/Rome
+            WAKEUP_DRIVER: graphile
+            WEB_ORIGIN: *url
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+        initContainers:
+          migrate:
+            command: ["node", "dist/cli/migrate-database.js"]
+            workingDir: /app/apps/api
+            env:
+              DATABASE_MIGRATION_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-password"
+                    key: password
+              DATABASE_MIGRATION_URL: postgres://rakazo:$(DATABASE_MIGRATION_PASSWORD)@postgres-rw.default.svc.cluster.local:5432/rakazo
+              DATABASE_PASSWORD: &databasePassword
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-runtime-password"
+                    key: password
+              DATABASE_URL: &databaseUrl postgres://rakazo_runtime:$(DATABASE_PASSWORD)@postgres-rw.default.svc.cluster.local:5432/rakazo
+            resources: &initResources
+              requests:
+                cpu: 10m
+              limits:
+                memory: 1Gi
+          # Creates the only account, since sign-ups are closed, and leaves it alone afterwards
+          bootstrap:
+            dependsOn: migrate
+            command: ["node", "dist/cli/bootstrap-owner.js"]
+            workingDir: /app/apps/api
+            env:
+              DATABASE_PASSWORD: *databasePassword
+              DATABASE_URL: *databaseUrl
+            envFrom: &secret
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+            resources: *initResources
+        containers:
+          api:
+            command: ["node", "--enable-source-maps", "dist/index.js"]
+            workingDir: /app/apps/api
+            env:
+              API_HOST: "0.0.0.0"
+              API_PORT: &apiPort 3100
+              DATABASE_PASSWORD: *databasePassword
+              DATABASE_URL: *databaseUrl
+              OIDC_ISSUER: https://id.labx.sh
+              OIDC_NAME: Pocket ID
+              TRUSTED_PROXIES: 127.0.0.1/32,::1/128,10.42.0.0/16,fdf3:0f3a:242e:42::/108
+            envFrom: *secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *apiPort
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ready
+                    port: *apiPort
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ready
+                    port: *apiPort
+                  timeoutSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 25m
+              limits:
+                memory: 1536Mi
+          worker:
+            command: ["node", "--enable-source-maps", "dist/index.js"]
+            workingDir: /app/apps/worker
+            env:
+              DATABASE_PASSWORD: *databasePassword
+              DATABASE_URL: *databaseUrl
+              ENCRYPTION_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-secret"
+                    key: ENCRYPTION_KEY
+            probes:
+              # The check also fails without the database, and a restart would not help then
+              liveness:
+                enabled: false
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["node", "dist/health-check.js"]
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+            resources:
+              requests:
+                cpu: 25m
+              limits:
+                memory: 2Gi
+          web:
+            command: ["node_modules/.bin/vite", "preview", "--host", "0.0.0.0", "--port", "5173"]
+            workingDir: /app/apps/web
+            env:
+              API_PROXY_TARGET: http://127.0.0.1:3100
+              RAKAZO_HOST: rakazo.labx.sh
+              SCREEN_PROXY_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-secret"
+                    key: SCREEN_PROXY_SECRET
+            probes:
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                spec:
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 768Mi
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
+              advancedMounts:
+                api:
+                  - path: *data
+                worker:
+                  - path: *data
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            appProtocol: kubernetes.io/ws
+            port: 5173
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.labx.sh"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    persistence:
+      tmp:
+        type: emptyDir
+      web-cache:
+        type: emptyDir
+        advancedMounts:
+          rakazo:
+            web:
+              - path: /app/apps/web/asset-archive
+                subPath: assets
+              - path: /app/apps/web/node_modules/.vite-temp
+                subPath: vite

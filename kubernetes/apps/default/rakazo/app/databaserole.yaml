@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: rakazo-app
+spec:
+  cluster:
+    name: postgres
+  # The migrations grant table access to this exact name
+  name: rakazo_app
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: rakazo-runtime
+spec:
+  cluster:
+    name: postgres
+  # The owner of the database bypasses row-level security, so the app logs in as this role
+  name: rakazo_runtime
+  login: true
+  inRoles:
+    - rakazo_app
+  password:
+    mode: generate
