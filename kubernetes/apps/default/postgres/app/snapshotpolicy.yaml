@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/snapshotpolicy_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: postgres
+spec:
+  compression:
+    compressor: zstd
+  mover:
+    cache:
+      capacity: 5Gi
+      mode: Persistent
+      storageClassName: miroir-replicated
+    securityContext:
+      runAsUser: 26
+      runAsGroup: 26
+  repository:
+    kind: ClusterRepository
+    name: nas
+  retention:
+    keepLatest: 3
+    keepHourly: 24
+    keepDaily: 7
+    keepWeekly: 4
+  sources:
+    - pvc:
+        name: postgres-1
+      sourcePathOverride: /pvc/postgres
+  verification:
+    quick:
+      schedule:
+        cron: H 3 * * *
+  volumeSnapshotClassName: csi-ceph-blockpool
