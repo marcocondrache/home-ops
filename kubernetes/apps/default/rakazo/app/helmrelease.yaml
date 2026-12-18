@@ -28,7 +28,7 @@ spec:
             tag: v0.35.0@sha256:b3aebb5ec1e49817987a0456bf8b10c33c78cf0d9b1a0cb17d18ff6634dff085
           env:
             AGENT_RUNTIME: pi
-            API_URL: &url https://rakazo.labx.sh
+            API_URL: &url https://bots.labx.sh
             BETTER_AUTH_URL: *url
             CONTENT_ENCRYPTION: "on"
             DATA_DIR: &data /data
@@ -159,7 +159,7 @@ spec:
             workingDir: /app/apps/web
             env:
               API_PROXY_TARGET: http://127.0.0.1:3100
-              RAKAZO_HOST: rakazo.labx.sh
+              RAKAZO_HOST: bots.labx.sh
               SCREEN_PROXY_SECRET:
                 valueFrom:
                   secretKeyRef:
@@ -218,22 +218,10 @@ spec:
     route:
       app:
         hostnames:
-          - "{{ .Release.Name }}.labx.sh"
-        parentRefs: &parentRefs
+          - bots.labx.sh
+        parentRefs:
           - name: envoy-internal
             namespace: network
-      # A redirect, since Pocket ID sign-ins only complete on the main hostname
-      bots:
-        hostnames:
-          - bots.labx.sh
-        parentRefs: *parentRefs
-        rules:
-          - backendRefs: []
-            filters:
-              - type: RequestRedirect
-                requestRedirect:
-                  hostname: rakazo.labx.sh
-                  statusCode: 302
     persistence:
       tmp:
         type: emptyDir
