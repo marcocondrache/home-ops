@@ -219,9 +219,21 @@ spec:
       app:
         hostnames:
           - "{{ .Release.Name }}.labx.sh"
-        parentRefs:
+        parentRefs: &parentRefs
           - name: envoy-internal
             namespace: network
+      # A redirect, since Pocket ID sign-ins only complete on the main hostname
+      bots:
+        hostnames:
+          - bots.labx.sh
+        parentRefs: *parentRefs
+        rules:
+          - backendRefs: []
+            filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  hostname: rakazo.labx.sh
+                  statusCode: 302
     persistence:
       tmp:
         type: emptyDir
