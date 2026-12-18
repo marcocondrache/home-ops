@@ -235,7 +235,7 @@ spec:
         hostnames:
           - bots.labx.sh
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-external
             namespace: network
     persistence:
       tmp:
