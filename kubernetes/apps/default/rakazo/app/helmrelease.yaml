@@ -19,8 +19,8 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
-          # The worker finishes its running turns before it exits
-          terminationGracePeriodSeconds: 300
+          # The API and the worker give their running turns up to five minutes to finish
+          terminationGracePeriodSeconds: 600
         defaultContainerOptionsStrategy: merge
         defaultContainerOptions:
           image:
@@ -74,9 +74,12 @@ spec:
             env:
               DATABASE_PASSWORD: *databasePassword
               DATABASE_URL: *databaseUrl
-            envFrom: &secret
-              - secretRef:
+            envFrom:
+              - &secret
+                secretRef:
                   name: "{{ .Release.Name }}-secret"
+              - secretRef:
+                  name: "{{ .Release.Name }}-owner-secret"
             resources: *initResources
         containers:
           api:
@@ -85,13 +88,20 @@ spec:
             env:
               API_HOST: "0.0.0.0"
               API_PORT: &apiPort 3100
+              # On an empty database, turn this on until the new owner account links Pocket ID
               AUTH_PASSWORD_ENABLED: "false"
               DATABASE_PASSWORD: *databasePassword
               DATABASE_URL: *databaseUrl
               OIDC_ISSUER: https://id.labx.sh
               OIDC_NAME: Pocket ID
               TRUSTED_PROXIES: 127.0.0.1/32,::1/128,10.42.0.0/16,fdf3:0f3a:242e:42::/108
-            envFrom: *secret
+            envFrom:
+              - *secret
+            lifecycle:
+              preStop:
+                exec:
+                  # SIGTERM cuts running chat turns off, and SIGUSR2 lets them finish
+                  command: ["sh", "-c", "kill -USR2 1 && timeout 360 tail --pid=1 -f /dev/null"]
             probes:
               liveness:
                 enabled: true
@@ -137,6 +147,7 @@ spec:
                   secretKeyRef:
                     name: "{{ .Release.Name }}-secret"
                     key: ENCRYPTION_KEY
+              RUN_DRAIN_ENABLED: "true"
             probes:
               # The check also fails without the database, and a restart would not help then
               liveness:
@@ -202,6 +213,10 @@ spec:
                   - path: *data
                 worker:
                   - path: *data
+                # Tabs left open across an upgrade still load files of the old build
+                web:
+                  - path: /app/apps/web/asset-archive
+                    subPath: web-assets
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -230,7 +245,4 @@ spec:
         advancedMounts:
           rakazo:
             web:
-              - path: /app/apps/web/asset-archive
-                subPath: assets
               - path: /app/apps/web/node_modules/.vite-temp
-                subPath: vite
