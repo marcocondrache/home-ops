@@ -81,7 +81,7 @@ trap 'kubectl delete -n default --ignore-not-found "cluster.postgresql.cnpg.io/$
 until kubectl get -n default "restore.kopiur.home-operations.com/$name" -o jsonpath='{.status.phase}' | grep -E 'Completed|Failed'; do sleep 2; done
 kubectl wait -n default "restore.kopiur.home-operations.com/$name" --for=jsonpath='{.status.phase}'=Completed --timeout=1s
 
-# With these, the operator starts the new cluster from the volume instead of an empty one
+# The operator looks for these on the volume of a new cluster
 kubectl label -n default "pvc/$name-1" "cnpg.io/cluster=$name" "cnpg.io/instanceName=$name-1" cnpg.io/pvcRole=PG_DATA
 kubectl annotate -n default "pvc/$name-1" cnpg.io/nodeSerial=1
 
@@ -94,6 +94,11 @@ metadata:
 spec:
   instances: 1
   imageName: $image
+  # This backup does not exist, so the operator waits for the volume instead of starting empty
+  bootstrap:
+    recovery:
+      backup:
+        name: $name
   enablePDB: false
   storage:
     size: $size
