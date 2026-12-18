@@ -21,5 +21,5 @@ roleRef:
   name: bots-computers
 subjects:
   - kind: ServiceAccount
-    name: rakazo
+    name: bots
     namespace: default

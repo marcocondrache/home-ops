@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: rakazo
+  name: bots
 spec:
   chart:
     kind: OCIRepository
@@ -14,7 +14,7 @@ spec:
   interval: 1h
   values:
     controllers:
-      rakazo:
+      bots:
         type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
@@ -201,24 +201,6 @@ spec:
                 memory: 768Mi
         statefulset:
           podManagementPolicy: Parallel
-          volumeClaimTemplates:
-            - name: config
-              accessMode: ReadWriteOnce
-              size: 5Gi
-              storageClass: ceph-block
-              dataSourceRef:
-                apiGroup: kopiur.home-operations.com
-                kind: Restore
-                name: "{{ .Release.Name }}"
-              advancedMounts:
-                api:
-                  - path: *data
-                worker:
-                  - path: *data
-                # Tabs left open across an upgrade still load files of the old build
-                web:
-                  - path: /app/apps/web/asset-archive
-                    subPath: web-assets
     defaultPodOptions:
       automountServiceAccountToken: true
       securityContext:
@@ -228,7 +210,7 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
     serviceAccount:
-      rakazo: {}
+      bots: {}
     service:
       app:
         ports:
@@ -243,11 +225,23 @@ spec:
           - name: envoy-external
             namespace: network
     persistence:
+      config:
+        existingClaim: config-rakazo-0
+        advancedMounts:
+          bots:
+            api:
+              - path: *data
+            worker:
+              - path: *data
+            # Tabs left open across an upgrade still load files of the old build
+            web:
+              - path: /app/apps/web/asset-archive
+                subPath: web-assets
       tmp:
         type: emptyDir
       web-cache:
         type: emptyDir
         advancedMounts:
-          rakazo:
+          bots:
             web:
               - path: /app/apps/web/node_modules/.vite-temp

@@ -3,7 +3,7 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: rakazo-app
+  name: bots-app
 spec:
   cluster:
     name: postgres
@@ -14,7 +14,7 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: rakazo-runtime
+  name: bots-runtime
 spec:
   cluster:
     name: postgres

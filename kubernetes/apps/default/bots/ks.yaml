@@ -3,7 +3,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: rakazo
+  name: bots
 spec:
   components:
     - ../../../../components/kopiur/statefulset
@@ -13,12 +13,12 @@ spec:
     - name: bots-computers
       namespace: agents
   interval: 1h
-  path: ./kubernetes/apps/default/rakazo/app
+  path: ./kubernetes/apps/default/bots/app
   postBuild:
     substitute:
-      APP: rakazo
+      APP: bots
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: rakazo
+    name: bots
   targetNamespace: default

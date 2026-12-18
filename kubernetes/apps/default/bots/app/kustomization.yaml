@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./databaserole.yaml
+  - ./externalsecret.yaml
+  - ./helmrelease.yaml
+  - ./pvc.yaml
+patches:
+  # The app was called rakazo, and its database, volume and backups keep that name
+  - patch: |-
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      metadata:
+        name: ${APP}
+      spec:
+        name: rakazo
+        owner: rakazo
+  - patch: |-
+      apiVersion: postgresql.cnpg.io/v1
+      kind: DatabaseRole
+      metadata:
+        name: ${APP}
+      spec:
+        name: rakazo
+  - patch: |-
+      apiVersion: kopiur.home-operations.com/v1alpha1
+      kind: SnapshotPolicy
+      metadata:
+        name: ${APP}
+      spec:
+        identity:
+          username: rakazo
+        sources:
+          - pvc:
+              name: config-rakazo-0
+            sourcePathOverride: /pvc/rakazo
