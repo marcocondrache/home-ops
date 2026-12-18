@@ -37,6 +37,86 @@ arg "<ks>" help="Name of the Flux Kustomization"
 '''
 run = 'mise run //kubernetes:render-local-ks "$usage_ns" "$usage_ks" | kubectl delete -f -'
 
+[tasks.restore-postgres]
+description = "Restore the Postgres database of an app, which must be stopped first"
+usage = '''
+arg "<app>" help="Name of the app"
+flag "--as-of <time>" help="Restore the newest backup at or before this RFC3339 time instead of the latest"
+'''
+run = '''
+name="postgres-restore-$usage_app"
+kubectl get secret -n default "$usage_app-password" >/dev/null
+image=$(kubectl get cluster.postgresql.cnpg.io -n default postgres -o jsonpath='{.spec.imageName}')
+size=$(kubectl get cluster.postgresql.cnpg.io -n default postgres -o jsonpath='{.spec.storage.size}')
+
+kubectl create -f - <<EOF
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: $name
+  namespace: default
+spec:
+  failurePolicy:
+    backoffLimit: 0
+  mover:
+    podSecurityContext:
+      fsGroup: 26
+    securityContext:
+      runAsUser: 26
+      runAsGroup: 26
+  policy:
+    onMissingSnapshot: Fail
+  source:
+    fromPolicy:
+      name: postgres
+      asOf: ${usage_as_of:+"$usage_as_of"}
+  target:
+    pvc:
+      name: $name-1
+      accessModes: ["ReadWriteOnce"]
+      capacity: $size
+      storageClassName: ceph-block
+EOF
+trap 'kubectl delete -n default --ignore-not-found "cluster.postgresql.cnpg.io/$name" "restore.kopiur.home-operations.com/$name" "pvc/$name-1"' EXIT
+until kubectl get -n default "restore.kopiur.home-operations.com/$name" -o jsonpath='{.status.phase}' | grep -E 'Completed|Failed'; do sleep 2; done
+kubectl wait -n default "restore.kopiur.home-operations.com/$name" --for=jsonpath='{.status.phase}'=Completed --timeout=1s
+
+# With these, the operator starts the new cluster from the volume instead of an empty one
+kubectl label -n default "pvc/$name-1" "cnpg.io/cluster=$name" "cnpg.io/instanceName=$name-1" cnpg.io/pvcRole=PG_DATA
+kubectl annotate -n default "pvc/$name-1" cnpg.io/nodeSerial=1
+
+kubectl create -f - <<EOF
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: $name
+  namespace: default
+spec:
+  instances: 1
+  imageName: $image
+  enablePDB: false
+  storage:
+    size: $size
+    storageClass: ceph-block
+  resources:
+    requests:
+      cpu: 100m
+    limits:
+      memory: 1Gi
+EOF
+kubectl wait -n default "cluster.postgresql.cnpg.io/$name" --for=condition=Ready --timeout=10m
+
+# One transaction, so a failed restore leaves the database as it was
+kubectl get secret -n default "$usage_app-password" -o jsonpath='{.data.password}' |
+    kubectl exec -i -n default "$name-1" -c postgres -- bash -euc '
+        export PGPASSWORD=$(base64 -d)
+        cd /var/lib/postgresql/data
+        echo "DROP OWNED BY CURRENT_USER CASCADE;" > restore.sql
+        pg_dump --no-owner --no-privileges --no-comments -d "$1" >> restore.sql
+        psql -X -q -1 -v ON_ERROR_STOP=1 -o /dev/null -h postgres-rw -U "$1" -d "$1" -f restore.sql
+    ' bash "$usage_app"
+'''
+
 [tasks.sync]
 description = "Sync a resource"
 usage = '''
