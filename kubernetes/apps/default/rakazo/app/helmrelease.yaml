@@ -19,8 +19,8 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
-          # The worker finishes its running turns before it exits
-          terminationGracePeriodSeconds: 300
+          # The API and the worker give their running turns up to five minutes to finish
+          terminationGracePeriodSeconds: 600
         defaultContainerOptionsStrategy: merge
         defaultContainerOptions:
           image:
@@ -92,6 +92,11 @@ spec:
               OIDC_NAME: Pocket ID
               TRUSTED_PROXIES: 127.0.0.1/32,::1/128,10.42.0.0/16,fdf3:0f3a:242e:42::/108
             envFrom: *secret
+            lifecycle:
+              preStop:
+                exec:
+                  # SIGTERM cuts running chat turns off, and SIGUSR2 lets them finish
+                  command: ["sh", "-c", "kill -USR2 1 && timeout 360 tail --pid=1 -f /dev/null"]
             probes:
               liveness:
                 enabled: true
@@ -137,6 +142,7 @@ spec:
                   secretKeyRef:
                     name: "{{ .Release.Name }}-secret"
                     key: ENCRYPTION_KEY
+              RUN_DRAIN_ENABLED: "true"
             probes:
               # The check also fails without the database, and a restart would not help then
               liveness:
