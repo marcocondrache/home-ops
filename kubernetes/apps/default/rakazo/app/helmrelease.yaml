@@ -34,9 +34,6 @@ spec:
             DATA_DIR: &data /data
             EMAIL_PROVIDER: none
             KUBERNETES_SANDBOX_COMPUTER_IMAGE: ghcr.io/elie222/rakazo/computer:v0.35.0@sha256:f72c8437bdad74ad0fb2a5505e2772decb68fb256d2d6a42c28e19f6bd8fd819
-            KUBERNETES_SANDBOX_CPU_LIMIT: "2"
-            KUBERNETES_SANDBOX_EPHEMERAL_STORAGE_LIMIT: 8Gi
-            KUBERNETES_SANDBOX_MEMORY_LIMIT: 4Gi
             KUBERNETES_SANDBOX_NAMESPACE: agents
             MCP_ALLOW_PRIVATE_ENDPOINT: "true"
             SANDBOX_PROVIDER: kubernetes
