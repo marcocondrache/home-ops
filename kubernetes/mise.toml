@@ -46,6 +46,7 @@ flag "--as-of <time>" help="Restore the newest backup at or before this RFC3339 
 run = '''
 name="postgres-restore-$usage_app"
 kubectl get secret -n default "$usage_app-password" >/dev/null
+database=$(kubectl get database.postgresql.cnpg.io -n default "$usage_app" -o jsonpath='{.spec.name}')
 image=$(kubectl get cluster.postgresql.cnpg.io -n default postgres -o jsonpath='{.spec.imageName}')
 size=$(kubectl get cluster.postgresql.cnpg.io -n default postgres -o jsonpath='{.spec.storage.size}')
 
@@ -119,7 +120,7 @@ kubectl get secret -n default "$usage_app-password" -o jsonpath='{.data.password
         echo "DROP OWNED BY CURRENT_USER CASCADE;" > restore.sql
         pg_dump --no-owner --no-privileges --no-comments -d "$1" >> restore.sql
         psql -X -q -1 -v ON_ERROR_STOP=1 -o /dev/null -h postgres-rw -U "$1" -d "$1" -f restore.sql
-    ' bash "$usage_app"
+    ' bash "$database"
 '''
 
 [tasks.sync]
