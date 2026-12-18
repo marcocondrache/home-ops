@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/persistentvolumeclaim_v1.json
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-1
+  annotations:
+    cnpg.io/nodeSerial: "1"
+    # The operator owns the claim once it exists, and its data source cannot change
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+  labels:
+    cnpg.io/cluster: postgres
+    cnpg.io/instanceName: postgres-1
+    cnpg.io/pvcRole: PG_DATA
+spec:
+  accessModes: ["ReadWriteOnce"]
+  dataSourceRef:
+    apiGroup: kopiur.home-operations.com
+    kind: Restore
+    name: postgres
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: ceph-block
