@@ -154,6 +154,12 @@
       matchDepNames: ["node", "oxfmt"],
       schedule: ["before 3am on the first day of the month"],
     },
+    {
+      description: "High-cadence Rakazo releases weekly",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/elie222/rakazo/"],
+      schedule: ["before 6am on Monday"],
+    },
     // Labeling rules
     {
       matchUpdateTypes: ["major"],
