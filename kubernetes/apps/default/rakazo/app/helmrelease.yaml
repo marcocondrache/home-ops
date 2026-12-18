@@ -208,6 +208,10 @@ spec:
                   - path: *data
                 worker:
                   - path: *data
+                # Tabs left open across an upgrade still load files of the old build
+                web:
+                  - path: /app/apps/web/asset-archive
+                    subPath: web-assets
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -236,7 +240,4 @@ spec:
         advancedMounts:
           rakazo:
             web:
-              - path: /app/apps/web/asset-archive
-                subPath: assets
               - path: /app/apps/web/node_modules/.vite-temp
-                subPath: vite
