@@ -1,0 +1,17 @@
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: bots-computers
+spec:
+  limits:
+    # Rakazo can only set limits, which Kubernetes would then reserve in full for each computer
+    - type: Container
+      default:
+        cpu: "2"
+        ephemeral-storage: 8Gi
+        memory: 4Gi
+      defaultRequest:
+        cpu: 100m
+        ephemeral-storage: 1Gi
+        memory: 512Mi
