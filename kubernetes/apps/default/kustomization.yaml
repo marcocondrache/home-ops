@@ -19,7 +19,6 @@ resources:
   - ./home-assistant/ks.yaml
   - ./pocket-id/ks.yaml
   - ./postgres/ks.yaml
-  - ./rakazo/ks.yaml
   - ./plex/ks.yaml
   - ./radarr/ks.yaml
   - ./prowlarr/ks.yaml
