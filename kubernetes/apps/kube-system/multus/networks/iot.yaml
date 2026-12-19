@@ -15,13 +15,16 @@ spec:
           "master": "bond0.4",
           "mode": "bridge",
           "ipam": {
-            "type": "static"
+            "type": "static",
+            "routes": [
+              {"dst": "0.0.0.0/0", "gw": "10.0.40.1", "table": 100},
+              {"dst": "10.0.40.0/24", "table": 100}
+            ]
           }
         },
         {
           "type": "sbr",
-          "gateways": ["10.0.40.1"],
-          "addSourceHints": true
+          "table": 100
         }
       ]
     }
