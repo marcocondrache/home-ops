@@ -10,15 +10,19 @@ spec:
       app.kubernetes.io/instance: bots
       app.kubernetes.io/name: bots
   ingress:
+    # The gateways, and replies from the services that the app calls, as Cilium checks a reply from
+    # a service IP as a new connection when its pod is on the same node
     - fromEndpoints:
         - matchLabels:
             gateway.envoyproxy.io/owning-gateway-name: envoy-external
             io.kubernetes.pod.namespace: network
-      toPorts:
-        - ports:
-            - port: "5173"
-              protocol: TCP
+        - matchLabels:
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+            io.kubernetes.pod.namespace: network
+        - matchLabels:
+            cnpg.io/cluster: postgres
+            io.kubernetes.pod.namespace: default
   egress:
-    # MCP servers are added in the app and can be anywhere on the LAN or in the cluster
+    # MCP servers are added in the app and can be anywhere on the LAN
     - toEntities:
         - all

@@ -6,3 +6,24 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+# Fills the new volume from the last backup of default/rakazo, and goes once bots has its own
+patches:
+  - target:
+      kind: Restore
+    patch: |
+      apiVersion: kopiur.home-operations.com/v1alpha1
+      kind: Restore
+      metadata:
+        name: _
+      spec:
+        policy:
+          onMissingSnapshot: Fail
+        repository:
+          kind: ClusterRepository
+          name: nas
+        source:
+          fromPolicy: null
+          identity:
+            hostname: default
+            sourcePath: /pvc/rakazo
+            username: rakazo
