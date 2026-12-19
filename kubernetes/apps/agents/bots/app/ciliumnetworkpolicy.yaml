@@ -3,26 +3,46 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: bots
+  name: computers
 spec:
+  # Everything in the namespace but the app itself, so a pod with unexpected labels is locked down
   endpointSelector:
-    matchLabels:
-      app.kubernetes.io/instance: bots
-      app.kubernetes.io/name: bots
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: NotIn
+        values: ["bots"]
   ingress:
-    # The gateways, and replies from the services that the app calls, as Cilium checks a reply from
-    # a service IP as a new connection when its pod is on the same node
+    # Cilium checks DNS replies from the service IP as new connections
     - fromEndpoints:
         - matchLabels:
-            gateway.envoyproxy.io/owning-gateway-name: envoy-external
-            io.kubernetes.pod.namespace: network
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+    - fromEndpoints:
         - matchLabels:
-            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
-            io.kubernetes.pod.namespace: network
-        - matchLabels:
-            cnpg.io/cluster: postgres
-            io.kubernetes.pod.namespace: default
+            app.kubernetes.io/instance: bots
+            app.kubernetes.io/name: bots
+      toPorts:
+        - ports:
+            - port: "6080"
+              protocol: TCP
+            - port: "6100"
+              endPort: 6199
+              protocol: TCP
   egress:
-    # MCP servers are added in the app and can be anywhere on the LAN
-    - toEntities:
-        - all
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    # IPv4 only, as devices on the LAN can have public IPv6 addresses
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+            - 172.16.0.0/12
+            - 192.168.0.0/16

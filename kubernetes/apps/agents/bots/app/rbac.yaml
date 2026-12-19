@@ -2,7 +2,7 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: bots-computers
+  name: bots
 rules:
   - apiGroups: [""]
     resources: ["pods"]
@@ -14,11 +14,11 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: bots-computers
+  name: bots
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: bots-computers
+  name: bots
 subjects:
   - kind: ServiceAccount
     name: bots

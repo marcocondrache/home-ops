@@ -27,20 +27,14 @@ spec:
             repository: ghcr.io/elie222/rakazo/app
             tag: v0.36.0@sha256:031204681654597069159676b6aa28d8a89f16a9cff9ce236ccff413e934fbd2
           env:
-            AGENT_RUNTIME: pi
             API_URL: &url https://bots.labx.sh
-            BETTER_AUTH_URL: *url
-            CONTENT_ENCRYPTION: "on"
             DATA_DIR: &data /data
-            EMAIL_PROVIDER: none
             KUBERNETES_SANDBOX_COMPUTER_IMAGE: ghcr.io/elie222/rakazo/computer:v0.36.0@sha256:2585870a27047840070168f9cbba58da2e943fb6b5bb84a6f056dfe40963f40c
             KUBERNETES_SANDBOX_NAMESPACE: agents
             MCP_ALLOW_PRIVATE_ENDPOINT: "true"
             SANDBOX_PROVIDER: kubernetes
-            SECRET_STORE: encrypted
             SIGNUPS_ENABLED: "false"
             TZ: Europe/Rome
-            WAKEUP_DRIVER: graphile
             WEB_ORIGIN: *url
           securityContext:
             allowPrivilegeEscalation: false
@@ -50,50 +44,24 @@ spec:
           migrate:
             command: ["node", "dist/cli/migrate-database.js"]
             workingDir: /app/apps/api
-            env:
-              DATABASE_MIGRATION_PASSWORD:
-                valueFrom:
-                  secretKeyRef:
-                    name: "{{ .Release.Name }}-database-secret"
-                    key: OWNER_PASSWORD
-              DATABASE_MIGRATION_URL: postgres://rakazo:$(DATABASE_MIGRATION_PASSWORD)@postgres-rw.default.svc.cluster.local:5432/rakazo
-              DATABASE_PASSWORD: &databasePassword
-                valueFrom:
-                  secretKeyRef:
-                    name: "{{ .Release.Name }}-database-secret"
-                    key: RUNTIME_PASSWORD
-              DATABASE_URL: &databaseUrl postgres://rakazo_runtime:$(DATABASE_PASSWORD)@postgres-rw.default.svc.cluster.local:5432/rakazo
-            resources: &initResources
-              requests:
-                cpu: 10m
-              limits:
-                memory: 1Gi
-          # Creates the only account, since sign-ups are closed, and leaves it alone afterwards
-          bootstrap:
-            dependsOn: migrate
-            command: ["node", "dist/cli/bootstrap-owner.js"]
-            workingDir: /app/apps/api
-            env:
-              DATABASE_PASSWORD: *databasePassword
-              DATABASE_URL: *databaseUrl
             envFrom:
               - &secret
                 secretRef:
                   name: "{{ .Release.Name }}-secret"
               - secretRef:
-                  name: "{{ .Release.Name }}-owner-secret"
-            resources: *initResources
+                  name: "{{ .Release.Name }}-migrate-secret"
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 1Gi
         containers:
           api:
             command: ["node", "--enable-source-maps", "dist/index.js"]
             workingDir: /app/apps/api
             env:
               API_HOST: "0.0.0.0"
-              API_PORT: &apiPort 3100
-              # On an empty database, turn this on until the new owner account links Pocket ID
               AUTH_PASSWORD_ENABLED: "false"
-              DATABASE_PASSWORD: *databasePassword
-              DATABASE_URL: *databaseUrl
               OIDC_ISSUER: https://id.labx.sh
               OIDC_NAME: Pocket ID
               TRUSTED_PROXIES: 127.0.0.1/32,::1/128,10.42.0.0/16,fdf3:0f3a:242e:42::/108
@@ -111,7 +79,7 @@ spec:
                 spec:
                   httpGet:
                     path: /health
-                    port: *apiPort
+                    port: &apiPort 3100
                   periodSeconds: 30
                   timeoutSeconds: 5
                   failureThreshold: 5
@@ -142,14 +110,9 @@ spec:
             command: ["node", "--enable-source-maps", "dist/index.js"]
             workingDir: /app/apps/worker
             env:
-              DATABASE_PASSWORD: *databasePassword
-              DATABASE_URL: *databaseUrl
-              ENCRYPTION_KEY:
-                valueFrom:
-                  secretKeyRef:
-                    name: "{{ .Release.Name }}-secret"
-                    key: ENCRYPTION_KEY
               RUN_DRAIN_ENABLED: "true"
+            envFrom:
+              - *secret
             probes:
               # The check also fails without the database, and a restart would not help then
               liveness:
@@ -171,7 +134,6 @@ spec:
             command: ["node_modules/.bin/vite", "preview", "--host", "0.0.0.0", "--port", "5173"]
             workingDir: /app/apps/web
             env:
-              API_PROXY_TARGET: http://127.0.0.1:3100
               RAKAZO_HOST: bots.labx.sh
               SCREEN_PROXY_SECRET:
                 valueFrom:

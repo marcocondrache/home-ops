@@ -6,3 +6,5 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+  - ./limitrange.yaml
+  - ./rbac.yaml
