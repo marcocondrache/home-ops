@@ -18,3 +18,13 @@ spec:
         - ports:
             - port: "4400"
               protocol: TCP
+  egress:
+    # Pocket ID, whose hostname resolves to the external gateway
+    - toEndpoints:
+        - matchLabels:
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            io.kubernetes.pod.namespace: network
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP

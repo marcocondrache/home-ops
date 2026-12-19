@@ -16,6 +16,8 @@ spec:
     controllers:
       executor:
         type: statefulset
+        annotations:
+          reloader.stakater.com/auto: "true"
         containers:
           app:
             image:
@@ -27,7 +29,11 @@ spec:
               EXECUTOR_NO_UPDATE_CHECK: "1"
               EXECUTOR_TRUSTED_PROXIES: 10.42.0.0/16,fdf3:0f3a:242e:42::/108
               PORT: &port 4400
+              SSO_DISCOVERY_URL: https://id.labx.sh/.well-known/openid-configuration
               TZ: Europe/Rome
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
             # Every response waits while the server commits its storage, which can take seconds
             probes:
               liveness: &probe
