@@ -9,3 +9,4 @@ resources:
   - ../../components/alerts/alertmanager
   - ./namespace.yaml
   - ./bots-computers/ks.yaml
+  - ./executor/ks.yaml
