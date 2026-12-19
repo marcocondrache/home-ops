@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: LimitRange
 metadata:
-  name: bots-computers
+  name: computers
 spec:
   limits:
     # Rakazo can only set limits, which Kubernetes would then reserve in full for each computer

@@ -8,7 +8,6 @@ spec:
   components:
     - ../../../../components/kopiur/statefulset
   dependsOn:
-    - name: bots-computers
     - name: bots-database
   interval: 1h
   path: ./kubernetes/apps/agents/bots/app
