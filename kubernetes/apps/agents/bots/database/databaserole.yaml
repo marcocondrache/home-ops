@@ -3,6 +3,20 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
+  name: rakazo
+spec:
+  cluster:
+    name: postgres
+  name: rakazo
+  login: true
+  password:
+    mode: secret
+    secret: bots-database-owner-secret
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
   name: rakazo-app
 spec:
   cluster:
@@ -24,4 +38,5 @@ spec:
   inRoles:
     - rakazo_app
   password:
-    mode: generate
+    mode: secret
+    secret: bots-database-runtime-secret

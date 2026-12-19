@@ -43,9 +43,8 @@ spec:
   ingress:
     - fromEndpoints:
         - matchLabels:
-            app.kubernetes.io/instance: rakazo
-            app.kubernetes.io/name: rakazo
-            io.kubernetes.pod.namespace: default
+            app.kubernetes.io/instance: bots
+            app.kubernetes.io/name: bots
       toPorts:
         - ports:
             - port: "6080"

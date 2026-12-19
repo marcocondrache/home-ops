@@ -1,0 +1,61 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: bots
+spec:
+  components:
+    - ../../../../components/kopiur/statefulset
+  dependsOn:
+    - name: bots-computers
+    - name: bots-database
+  interval: 1h
+  # Fills the new volume from the last backup of default/rakazo, and goes once bots has its own
+  patches:
+    - target:
+        kind: Restore
+      patch: |
+        apiVersion: kopiur.home-operations.com/v1alpha1
+        kind: Restore
+        metadata:
+          name: _
+        spec:
+          policy:
+            onMissingSnapshot: Fail
+          repository:
+            kind: ClusterRepository
+            name: nas
+          source:
+            fromPolicy: null
+            identity:
+              hostname: default
+              sourcePath: /pvc/rakazo
+              username: rakazo
+  path: ./kubernetes/apps/agents/bots/app
+  postBuild:
+    substitute:
+      APP: bots
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: bots
+  targetNamespace: agents
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: bots-database
+spec:
+  dependsOn:
+    - name: postgres
+      namespace: default
+  interval: 1h
+  path: ./kubernetes/apps/agents/bots/database
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: bots
+  # The operator only accepts databases and roles from the namespace of the cluster
+  targetNamespace: default

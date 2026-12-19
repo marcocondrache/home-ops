@@ -8,5 +8,6 @@ resources:
   # Without github-status, whose token any pod created in this namespace could mount
   - ../../components/alerts/alertmanager
   - ./namespace.yaml
+  - ./bots/ks.yaml
   - ./bots-computers/ks.yaml
   - ./executor/ks.yaml
