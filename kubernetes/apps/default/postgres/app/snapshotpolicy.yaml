@@ -30,5 +30,5 @@ spec:
   verification:
     quick:
       schedule:
-        cron: H 3 * * *
+        cron: H 3 * * H
   volumeSnapshotClassName: csi-ceph-blockpool

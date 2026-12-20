@@ -23,7 +23,7 @@ spec:
   verification:
     quick:
       schedule:
-        cron: H 3 * * *
+        cron: H 3 * * H
   volumeSnapshotClassName: csi-ceph-blockpool
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/snapshotpolicy_v1alpha1.json
@@ -50,5 +50,5 @@ spec:
   verification:
     quick:
       schedule:
-        cron: H 3 * * *
+        cron: H 3 * * H
   volumeSnapshotClassName: csi-ceph-blockpool
