@@ -67,3 +67,23 @@ spec:
           for: 5m
           labels:
             severity: critical
+
+        - alert: SmartDeviceWearHigh
+          expr: |-
+            smartctl_device_percentage_used > 50
+          for: 1h
+          annotations:
+            summary: >-
+              Device {{ $labels.device }} on instance {{ $labels.instance }} has used {{ $value }}% of its rated endurance
+          labels:
+            severity: warning
+
+        - alert: NvmeDailyWritesHigh
+          expr: |-
+            sum by (instance, device) (increase(node_disk_written_bytes_total{device=~"nvme[0-9]+n1"}[1d])) / 1e9 > 150
+          for: 1h
+          annotations:
+            summary: >-
+              Device {{ $labels.device }} on instance {{ $labels.instance }} wrote {{ $value | humanize }} GB in the last 24 hours
+          labels:
+            severity: warning
