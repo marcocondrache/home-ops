@@ -6,7 +6,6 @@ metadata:
   name: fret
 spec:
   components:
-    - ../../../../components/kopiur/statefulset
     - ../../../../components/postgres
   dependsOn:
     - name: postgres
@@ -15,7 +14,6 @@ spec:
   postBuild:
     substitute:
       APP: fret
-      KOPIUR_CAPACITY: 1Gi
       # The migrations created this role, and the operator revokes memberships that are not listed
       POSTGRES_IN_ROLES: "[fret_tenant]"
   prune: true
