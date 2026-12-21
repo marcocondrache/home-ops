@@ -15,33 +15,51 @@ spec:
   values:
     controllers:
       fret:
-        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
-        pod:
-          # The host does not handle SIGTERM, which the kernel then ignores for PID 1
-          shareProcessNamespace: true
-        containers:
-          app:
-            image:
+        initContainers:
+          migrate:
+            image: &image
               repository: ghcr.io/fret-sh/fret
-              tag: 0.1.0@sha256:9703beda9c86020fc9563e01bc0b2e7f59bd83cab4d76a3c4ac7373929aab765
-            env:
-              FRET_ADDR: 0.0.0.0:8080
-              PGDATABASE: fret
-              PGHOST: postgres-rw.default.svc.cluster.local
-              PGPASSWORD:
+              tag: 0.2.0@sha256:117fa1415f0f57063d4f37a2dd3c512494bd597ca6e3baac2aa6b1f6ab7d7696
+            # The host does not migrate by itself, and the seeder publishes its built-in blocks
+            args: ["migrate", "--force", "--seed"]
+            env: &env
+              APP_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}"
+                    key: APP_KEY
+              DATABASE_URL:
+                value: postgres://fret:$(DATABASE_PASSWORD)@postgres-rw.default.svc.cluster.local:5432/fret
+                dependsOn: DATABASE_PASSWORD
+              DATABASE_PASSWORD:
                 valueFrom:
                   secretKeyRef:
                     name: "{{ .Release.Name }}-password"
                     key: password
-              PGUSER: fret
               TZ: Europe/Rome
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+        containers:
+          app:
+            image: *image
+            env: *env
             probes:
               # The health check also fails without the database, and a restart would not help then
               liveness:
                 enabled: true
+                custom: true
                 spec:
+                  httpGet: &health
+                    path: /health
+                    port: &port 8080
+                    # The host rejects any other host name, such as the pod address
+                    httpHeaders:
+                      - name: Host
+                        value: localhost
                   periodSeconds: 30
                   timeoutSeconds: 5
                   failureThreshold: 5
@@ -49,38 +67,22 @@ spec:
                 enabled: true
                 custom: true
                 spec:
-                  httpGet:
-                    path: /health
-                    port: &port 8080
+                  httpGet: *health
                   timeoutSeconds: 5
                   failureThreshold: 5
               startup:
                 enabled: true
+                custom: true
                 spec:
+                  httpGet: *health
                   failureThreshold: 30
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities: { drop: ["ALL"] }
+            securityContext: *securityContext
             resources:
               requests:
                 cpu: 10m
               limits:
                 # Each run has its own worker process, which can use up to 320Mi
                 memory: 1Gi
-        statefulset:
-          podManagementPolicy: Parallel
-          volumeClaimTemplates:
-            - name: config
-              accessMode: ReadWriteOnce
-              size: 1Gi
-              storageClass: ceph-block
-              dataSourceRef:
-                apiGroup: kopiur.home-operations.com
-                kind: Restore
-                name: "{{ .Release.Name }}"
-              globalMounts:
-                - path: /var/lib/fret/credentials
     defaultPodOptions:
       imagePullSecrets:
         - name: "{{ .Release.Name }}-pull-secret"
@@ -88,8 +90,6 @@ spec:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
-        fsGroup: 1000
-        fsGroupChangePolicy: OnRootMismatch
     service:
       app:
         ports:
@@ -107,7 +107,7 @@ spec:
               - identifier: app
                 port: *port
             filters:
-              # The MCP server only accepts loopback host names
+              # The host only accepts loopback host names
               - type: URLRewrite
                 urlRewrite:
                   hostname: localhost
