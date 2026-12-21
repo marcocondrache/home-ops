@@ -40,6 +40,14 @@
       ignoreTests: false,
     },
     {
+      description: "Auto-merge every fret release",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/fret-sh/fret"],
+      automerge: true,
+      automergeType: "pr",
+      ignoreTests: false,
+    },
+    {
       description: "Auto-merge high-cadence OCI packages weekly",
       matchDatasources: ["docker"],
       matchUpdateTypes: ["minor", "patch"],
