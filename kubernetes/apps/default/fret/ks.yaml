@@ -16,6 +16,8 @@ spec:
     substitute:
       APP: fret
       KOPIUR_CAPACITY: 1Gi
+      # The migrations create the fret_tenant role
+      POSTGRES_CREATEROLE: "true"
   prune: true
   sourceRef:
     kind: ExternalArtifact
