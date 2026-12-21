@@ -9,7 +9,7 @@ spec:
     name: postgres
   name: ${APP}
   login: true
-  createrole: ${POSTGRES_CREATEROLE:=false}
+  inRoles: ${POSTGRES_IN_ROLES:=[]}
   # Writes the username and the password to the ${APP}-password secret
   password:
     mode: generate
