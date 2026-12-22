@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/n8n-io/n8n
-              tag: stable@sha256:e58f2e66fe8f22ddc13445a3eb7bdbb9417e68fb24565fd680b1db87767ede04
+              tag: stable@sha256:4081c664e5529bf7c67ef82a95c843a3d2ab7e338f710e8ce6c69d4719e0105c
             env:
               GENERIC_TIMEZONE: Europe/Rome
               N8N_DIAGNOSTICS_ENABLED: "false"
