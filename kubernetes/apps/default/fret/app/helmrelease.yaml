@@ -21,8 +21,8 @@ spec:
           migrate:
             image: &image
               repository: ghcr.io/fret-sh/fret
-              tag: 0.4.0@sha256:a046335c8bfcc875d9fba97bef407caf07415bbb237bed7b71f314159cd788a0
-            # The host does not migrate by itself, and the seeder publishes its built-in blocks
+              tag: 0.5.0@sha256:35915d3ddede939a68b298d6751a4a0b97c07c88f69ec85b026455eaee35e5a7
+            # The host does not migrate by itself, and the seeder creates the default organization
             args: ["migrate", "--force", "--seed"]
             env: &env
               APP_KEY:
@@ -30,6 +30,8 @@ spec:
                   secretKeyRef:
                     name: "{{ .Release.Name }}"
                     key: APP_KEY
+              # The host refuses any other name except localhost
+              APP_URL: https://fret.labx.sh
               DATABASE_URL:
                 value: postgres://fret:$(DATABASE_PASSWORD)@postgres-rw.default.svc.cluster.local:5432/fret
                 dependsOn: DATABASE_PASSWORD
@@ -51,7 +53,6 @@ spec:
                   secretKeyRef:
                     name: "{{ .Release.Name }}"
                     key: OIDC_CLIENT_SECRET
-              # The host sees itself as localhost, so it cannot derive this
               OIDC_REDIRECT_URI: https://fret.labx.sh/auth/oidc/callback
               TZ: Europe/Rome
             securityContext: &securityContext
@@ -71,7 +72,7 @@ spec:
                   httpGet: &health
                     path: /health
                     port: &port 8080
-                    # The host rejects any other host name, such as the pod address
+                    # The host rejects the pod address as a host name
                     httpHeaders:
                       - name: Host
                         value: localhost
@@ -96,7 +97,7 @@ spec:
               requests:
                 cpu: 10m
               limits:
-                # Each run has its own worker process, which can use up to 320Mi
+                # Each run has its own worker process, which can use up to 384Mi
                 memory: 1Gi
     defaultPodOptions:
       imagePullSecrets:
@@ -121,8 +122,3 @@ spec:
           - backendRefs:
               - identifier: app
                 port: *port
-            filters:
-              # The host only accepts loopback host names
-              - type: URLRewrite
-                urlRewrite:
-                  hostname: localhost
