@@ -21,7 +21,7 @@ spec:
           migrate:
             image: &image
               repository: ghcr.io/fret-sh/fret
-              tag: 0.5.0@sha256:35915d3ddede939a68b298d6751a4a0b97c07c88f69ec85b026455eaee35e5a7
+              tag: 0.6.0@sha256:bdc5374865eb8b9dd6e4af137a5e91e2d8dfcd3b462a3ababe5622e77bdcf953
             # The host does not migrate by itself, and the seeder creates the default organization
             args: ["migrate", "--force", "--seed"]
             env: &env

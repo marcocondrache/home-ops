@@ -60,6 +60,22 @@ checksum_source = "mise-versions"
 url = "https://github.com/elsesiy/kubectl-view-secret/releases/download/v0.17.0/kubectl-view-secret_v0.17.0_darwin_arm64.tar.gz"
 url_api = "https://api.github.com/repos/elsesiy/kubectl-view-secret/releases/assets/726481579"
 
+[[tools."github:fret-sh/fret"]]
+version = "0.6.0"
+backend = "github:fret-sh/fret"
+
+[tools."github:fret-sh/fret"."platforms.linux-arm64"]
+checksum = "sha256:bca51afcd6b802944c8a082a9c2d1799485ee6ce673e5b2a62941cd86aebc595"
+url = "https://github.com/fret-sh/fret/releases/download/v0.6.0/fret-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/fret-sh/fret/releases/assets/927374489"
+provenance = "github-attestations"
+
+[tools."github:fret-sh/fret"."platforms.linux-x64"]
+checksum = "sha256:af4dc05e3e53e1268cafe8ccfdbc2e12a6af8e351d3ca3fe109c57c8516fa781"
+url = "https://github.com/fret-sh/fret/releases/download/v0.6.0/fret-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/fret-sh/fret/releases/assets/927374488"
+provenance = "github-attestations"
+
 [[tools."github:home-operations/flate"]]
 version = "0.8.2"
 backend = "github:home-operations/flate"
