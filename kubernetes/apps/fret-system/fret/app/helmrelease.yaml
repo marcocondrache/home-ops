@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/fret-sh/charts/fret
       ref:
-        tag: 0.12.0
+        tag: 0.13.0
       secretRef:
         name: fret-pull-secret
   interval: 1h
