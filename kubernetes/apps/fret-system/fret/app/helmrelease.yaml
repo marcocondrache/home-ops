@@ -49,6 +49,20 @@ spec:
     extraEnv:
       - name: TZ
         value: Europe/Rome
+      # Setting only the directory would drop the public CAs
+      - name: SSL_CERT_FILE
+        value: /etc/ssl/certs/ca-certificates.crt
+      - name: SSL_CERT_DIR
+        value: /etc/fret/ca
+    # Lets connections reach the Kubernetes API, which has a certificate from the CA of the cluster
+    extraVolumes:
+      - name: cluster-ca
+        configMap:
+          name: kube-root-ca.crt
+    extraVolumeMounts:
+      - name: cluster-ca
+        mountPath: /etc/fret/ca
+        readOnly: true
     imagePullSecrets:
       - name: fret-pull-secret
     httpRoute:
