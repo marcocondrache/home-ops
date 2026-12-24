@@ -1,0 +1,66 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: fret
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/fret-sh/charts/fret
+      ref:
+        tag: 0.10.0
+      secretRef:
+        name: fret-pull-secret
+  interval: 1h
+  values:
+    url: https://fret.labx.sh
+    # Sign-up is open by default, to anybody who reaches the host
+    signUp: false
+    appKey:
+      existingSecret: fret
+    database:
+      existingSecret: fret
+    oidc:
+      enabled: true
+      issuer: https://id.labx.sh
+      authorizationEndpoint: https://id.labx.sh/authorize
+      tokenEndpoint: https://id.labx.sh/api/oidc/token
+      clientSecret:
+        existingSecret: fret
+    extraEnv:
+      - name: TZ
+        value: Europe/Rome
+    imagePullSecrets:
+      - name: fret-pull-secret
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        # Each run has its own worker process, which can use up to 384Mi
+        memory: 1Gi
+  valuesFrom:
+    - kind: Secret
+      name: fret
+      valuesKey: OIDC_CLIENT_ID
+      targetPath: oidc.clientId
+  # The chart has no value for annotations on the deployment
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: fret
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: fret
+                annotations:
+                  reloader.stakater.com/auto: "true"
