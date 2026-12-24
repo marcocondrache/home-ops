@@ -21,9 +21,9 @@ spec:
           migrate:
             image: &image
               repository: ghcr.io/fret-sh/fret
-              tag: 0.7.0@sha256:f6efeb9d84865b197b26494570f6548272ce025e25d3496c25a6b38488f6be32
-            # The host does not migrate by itself, and the seeder creates the default organization
-            args: ["migrate", "--force", "--seed"]
+              tag: 0.8.0@sha256:c6d37f95e195fb1e19d89624e9a613a5aad4d67ef4f801ad6a030ecca11383cb
+            # The host does not migrate by itself
+            args: ["migrate", "--force"]
             env: &env
               APP_KEY:
                 valueFrom:
@@ -32,6 +32,8 @@ spec:
                     key: APP_KEY
               # The host refuses any other name except localhost
               APP_URL: https://fret.labx.sh
+              # Sign-up is open by default, to anybody who reaches the host
+              FRET_SIGN_UP: "false"
               DATABASE_URL:
                 value: postgres://fret:$(DATABASE_PASSWORD)@postgres-rw.default.svc.cluster.local:5432/fret
                 dependsOn: DATABASE_PASSWORD
