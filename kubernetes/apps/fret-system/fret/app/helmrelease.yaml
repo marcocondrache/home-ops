@@ -22,6 +22,18 @@ spec:
       existingSecret: fret
     database:
       existingSecret: fret
+    # Runs the JavaScript in pods of their own, without network access
+    jsbox:
+      mode: server
+      token:
+        existingSecret: fret
+      server:
+        resources:
+          requests:
+            cpu: 10m
+          limits:
+            # Each run can use up to 384Mi
+            memory: 1Gi
     oidc:
       enabled: true
       issuer: https://id.labx.sh
@@ -43,24 +55,22 @@ spec:
       requests:
         cpu: 10m
       limits:
-        # Each run has its own worker process, which can use up to 384Mi
         memory: 1Gi
   valuesFrom:
     - kind: Secret
       name: fret
       valuesKey: OIDC_CLIENT_ID
       targetPath: oidc.clientId
-  # The chart has no value for annotations on the deployment
+  # The chart has no value for annotations on the deployments
   postRenderers:
     - kustomize:
         patches:
           - target:
               kind: Deployment
-              name: fret
             patch: |-
               apiVersion: apps/v1
               kind: Deployment
               metadata:
-                name: fret
+                name: _
                 annotations:
                   reloader.stakater.com/auto: "true"
