@@ -21,7 +21,7 @@ spec:
           migrate:
             image: &image
               repository: ghcr.io/fret-sh/fret
-              tag: 0.8.0@sha256:c6d37f95e195fb1e19d89624e9a613a5aad4d67ef4f801ad6a030ecca11383cb
+              tag: 0.9.0@sha256:d38f4292e9a268422b25f55c9f5413bd9f4035bf2ef6b0efe300c743370982e6
             # The host does not migrate by itself
             args: ["migrate", "--force"]
             env: &env
