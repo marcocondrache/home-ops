@@ -28,9 +28,14 @@ spec:
       token:
         existingSecret: fret
       server:
+        autoscaling:
+          enabled: true
+          minReplicas: 1
+          maxReplicas: 4
         resources:
           requests:
-            cpu: 10m
+            # The autoscaler measures usage against this, so a tiny request would scale out when idle
+            cpu: 100m
           limits:
             # Each run can use up to 384Mi
             memory: 1Gi
