@@ -44,6 +44,8 @@ spec:
       issuer: https://id.labx.sh
       authorizationEndpoint: https://id.labx.sh/authorize
       tokenEndpoint: https://id.labx.sh/api/oidc/token
+      # The chart leaves it out by default, and fret then sends http because the gateway ends TLS
+      redirectUri: https://fret.labx.sh/auth/oidc/callback
       clientSecret:
         existingSecret: fret
     extraEnv:
