@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: fret
+spec:
+  cluster:
+    name: postgres
+  name: fret
+  login: true
+  # The migrations created this role, and the operator revokes memberships that are not listed
+  inRoles: [fret_tenant]
+  password:
+    mode: secret
+    secret: fret-database-secret

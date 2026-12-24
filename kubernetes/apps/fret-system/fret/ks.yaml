@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: fret
+spec:
+  dependsOn:
+    - name: fret-database
+  interval: 1h
+  path: ./kubernetes/apps/fret-system/fret/app
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: fret
+  targetNamespace: fret-system
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: fret-database
+spec:
+  dependsOn:
+    - name: postgres
+      namespace: default
+  interval: 1h
+  path: ./kubernetes/apps/fret-system/fret/database
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: fret
+  # The operator only accepts databases and roles from the namespace of the cluster
+  targetNamespace: default

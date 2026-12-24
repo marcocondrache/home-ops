@@ -42,7 +42,7 @@
     {
       description: "Auto-merge every fret release",
       matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/fret-sh/fret"],
+      matchPackageNames: ["ghcr.io/fret-sh/fret", "ghcr.io/fret-sh/charts/fret"],
       automerge: true,
       automergeType: "pr",
       ignoreTests: false,
