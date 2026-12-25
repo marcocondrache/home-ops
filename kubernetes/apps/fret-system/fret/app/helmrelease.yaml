@@ -41,6 +41,11 @@ spec:
           limits:
             # Each run can use up to 384Mi
             memory: 1Gi
+    # Finds tools by what they mean. While the server is down, search compares only words
+    search:
+      embeddings:
+        url: http://embeddings.fret-system.svc.cluster.local:8080/v1
+        model: BAAI/bge-base-en-v1.5
     oidc:
       enabled: true
       issuer: https://id.labx.sh
