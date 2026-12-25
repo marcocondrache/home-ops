@@ -9,7 +9,7 @@ spec:
     targetPort: 3000
     path: /mcp
   deployment:
-    image: ghcr.io/sirkirby/unifi-network-mcp:0.62.2@sha256:d47e89eaa5be95019e9a3528301c4042986a6f1c37c4553d4f825569c034eeca
+    image: ghcr.io/sirkirby/unifi-network-mcp:0.64.0@sha256:295d69498b200615f5516ba97eb81ebe51ac25ed9ba07c9b915d0aab8e3963cf
     port: 3000
     env:
       TZ: Europe/Rome
