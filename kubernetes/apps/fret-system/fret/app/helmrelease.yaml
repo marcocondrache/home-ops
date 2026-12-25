@@ -10,12 +10,14 @@ spec:
     spec:
       url: oci://ghcr.io/fret-sh/charts/fret
       ref:
-        tag: 0.13.0
+        tag: 0.15.0
       secretRef:
         name: fret-pull-secret
   interval: 1h
   values:
     url: https://fret.labx.sh
+    # The Envoy pods end TLS. Without this, links, passkeys and sign-in break
+    trustedProxies: [10.42.0.0/16]
     # Sign-up is open by default, to anybody who reaches the host
     signUp: false
     appKey:
