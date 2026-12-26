@@ -46,6 +46,33 @@ spec:
         - ports:
             - port: "10443"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: home-assistant
+            app.kubernetes.io/name: home-assistant
+            io.kubernetes.pod.namespace: default
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics
+            app.kubernetes.io/name: vmsingle
+            io.kubernetes.pod.namespace: o11y
+      toPorts:
+        - ports:
+            - port: "8428"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics
+            app.kubernetes.io/name: vmalertmanager
+            io.kubernetes.pod.namespace: o11y
+      toPorts:
+        - ports:
+            - port: "9093"
+              protocol: TCP
     - toEntities:
         - kube-apiserver
       toPorts:
