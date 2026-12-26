@@ -9,5 +9,4 @@ components:
 
 resources:
   - ./namespace.yaml
-  - ./embeddings/ks.yaml
   - ./fret/ks.yaml
