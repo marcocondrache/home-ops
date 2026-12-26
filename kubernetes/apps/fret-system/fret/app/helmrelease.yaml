@@ -17,7 +17,7 @@ spec:
   values:
     url: https://fret.labx.sh
     # The Envoy pods end TLS. Without this, links, passkeys and sign-in break
-    trustedProxies: [10.42.0.0/16]
+    trustedProxies: [10.42.0.0/16, "fdf3:0f3a:242e:42::/108"]
     # Sign-up is open by default, to anybody who reaches the host
     signUp: false
     # The Kubernetes API has a private address, which fret refuses by default
