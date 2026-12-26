@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/fret-sh/charts/fret
       ref:
-        tag: 0.16.0
+        tag: 0.18.0
       secretRef:
         name: fret-pull-secret
   interval: 1h
@@ -20,6 +20,8 @@ spec:
     trustedProxies: [10.42.0.0/16]
     # Sign-up is open by default, to anybody who reaches the host
     signUp: false
+    # The Kubernetes API has a private address, which fret refuses by default
+    allowPrivateConnections: true
     appKey:
       existingSecret: fret
     database:
@@ -41,11 +43,22 @@ spec:
           limits:
             # Each run can use up to 384Mi
             memory: 1Gi
-    # Finds tools by what they mean. While the server is down, search compares only words
+    # Finds tools by what they mean and lets a model choose the best. While the server is down, search compares only words
     search:
       embeddings:
-        url: http://embeddings.fret-system.svc.cluster.local:8080/v1
-        model: BAAI/bge-base-en-v1.5
+        url: https://search.fret.sh/v1
+        model: qwen3-embedding-0.6b
+        key: &cloudToken
+          existingSecret: fret
+          existingSecretKey: FRET_CLOUD_TOKEN
+        queryPrefix: "Instruct: Find the tool that does what an agent needs\nQuery:"
+      decisions:
+        url: https://search.fret.sh/v1/systemone
+        model: clef-flash
+        key: *cloudToken
+    # Without the token, the services that people can connect are missing
+    registry:
+      token: *cloudToken
     oidc:
       enabled: true
       issuer: https://id.labx.sh
