@@ -115,3 +115,20 @@ spec:
                 name: _
                 annotations:
                   reloader.stakater.com/auto: "true"
+          # The chart writes this number as 8.388608e+06, which fret cannot read
+          - target:
+              kind: Deployment
+              name: fret
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: _
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: host
+                        env:
+                          - name: FRET_RUN_MAX_UPSTREAM_BODY_BYTES
+                            value: "8388608"
