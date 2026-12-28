@@ -120,3 +120,5 @@ networking:
     - name: nic0
       link: bond0.10
       hardwareAddr: 52:54:00:0a:00:0a
+      # IPv6 neighbor discovery uses multicast groups that macvtap drops otherwise
+      trustGuestRxFilters: true
