@@ -61,19 +61,19 @@ url = "https://github.com/elsesiy/kubectl-view-secret/releases/download/v0.17.0/
 url_api = "https://api.github.com/repos/elsesiy/kubectl-view-secret/releases/assets/726481579"
 
 [[tools."github:fret-sh/fret"]]
-version = "0.19.0"
+version = "0.22.0"
 backend = "github:fret-sh/fret"
 
 [tools."github:fret-sh/fret"."platforms.linux-arm64"]
-checksum = "sha256:4f66f4986c935d96e96ddbd17a1b5d7a307ce38be51d2d61777ff278b2fe3bbb"
-url = "https://github.com/fret-sh/fret/releases/download/v0.19.0/fret-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/fret-sh/fret/releases/assets/948136429"
+checksum = "sha256:d6ea6578c877d93be5c6dab1f8fef7b71d5346b255e8f752abca29951b1b52fe"
+url = "https://github.com/fret-sh/fret/releases/download/v0.22.0/fret-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/fret-sh/fret/releases/assets/958016518"
 provenance = "github-attestations"
 
 [tools."github:fret-sh/fret"."platforms.linux-x64"]
-checksum = "sha256:ff1b7e693db36ac9c4ece6c9acdd0e0df19f69cfec9a1087f1c9761057f0b830"
-url = "https://github.com/fret-sh/fret/releases/download/v0.19.0/fret-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/fret-sh/fret/releases/assets/948136428"
+checksum = "sha256:d5bc831473fbe0c74f1bbfb2b9c94a31d6bb02a486ca73aeb0cceb0f0ce417bc"
+url = "https://github.com/fret-sh/fret/releases/download/v0.22.0/fret-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/fret-sh/fret/releases/assets/958016526"
 provenance = "github-attestations"
 
 [[tools."github:home-operations/flate"]]
