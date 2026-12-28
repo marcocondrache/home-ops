@@ -79,6 +79,13 @@ spec:
         - ports:
             - port: "6443"
               protocol: TCP
+    # The UniFi gateway, at its address on the node subnet
+    - toCIDR:
+        - 10.0.30.1/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     # IPv4 only, as devices on the LAN can have public IPv6 addresses
     - toCIDRSet:
         - cidr: 0.0.0.0/0
