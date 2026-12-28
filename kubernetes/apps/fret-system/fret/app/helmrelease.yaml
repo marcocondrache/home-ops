@@ -32,17 +32,20 @@ spec:
       token:
         existingSecret: fret
       server:
-        autoscaling:
-          enabled: true
-          minReplicas: 1
-          maxReplicas: 4
+        # Not autoscaled, as scaling in would end the tasks that run on the removed pod
+        replicaCount: 2
         resources:
           requests:
-            # The autoscaler measures usage against this, so a tiny request would scale out when idle
             cpu: 100m
           limits:
             # Each run can use up to 384Mi
-            memory: 1Gi
+            memory: 4Gi
+    # A run without a task keeps the default of 50 seconds, as many MCP clients give up after 60
+    runs:
+      maxCalls: 1000
+      maxTaskSeconds: 14400
+      # Agents read all of this, so more would mostly fill their context
+      maxOutputBytes: 131072
     # Finds tools by what they mean and lets a model choose the best. While the server is down, search compares only words
     search:
       embeddings:
@@ -96,7 +99,7 @@ spec:
       requests:
         cpu: 10m
       limits:
-        memory: 1Gi
+        memory: 2Gi
   valuesFrom:
     - kind: Secret
       name: fret
