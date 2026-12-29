@@ -28,3 +28,14 @@ routes:
     gateway: 10.0.30.21
     source: 169.254.255.2
     metric: 2048
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: usb
+provisioning:
+  diskSelector:
+    match: '"/dev/disk/by-id/ata-KINGSTON_SA400S37120G_50026B73801FA012" in disk.symlinks'
+  minSize: 100GiB
+  grow: true
+filesystem:
+  type: xfs
