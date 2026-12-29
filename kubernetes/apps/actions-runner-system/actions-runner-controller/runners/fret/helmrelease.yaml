@@ -16,7 +16,7 @@ spec:
     githubConfigUrl: https://github.com/fret-sh
     githubConfigSecret: fret-runner-secret
     minRunners: 0
-    maxRunners: 2
+    maxRunners: 3
     controllerServiceAccount:
       name: actions-runner-controller
       namespace: actions-runner-system
@@ -103,4 +103,4 @@ spec:
                   storageClassName: miroir-usb
                   resources:
                     requests:
-                      storage: 40Gi
+                      storage: 25Gi
