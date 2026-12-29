@@ -46,46 +46,8 @@ The schematic defines the Image Factory build (system extensions, kernel args). 
 the `UnattendedInstallConfig` installer image and used by `download-image` and `upgrade-node`.
 
 Resolution is per node: `schematics/<node>.yaml.j2` wins when present, otherwise the shared
-`schematic.yaml.j2` applies. Overrides are complete files, not deltas, so a change to the shared
-schematic has to be repeated in them. Only `gamma` has one, which adds `libvirtd`.
-
-## Virtual machines
-
-`gamma` runs virtual machines with [Talos Hypervisor](https://docs.siderolabs.com/hypervisor/overview/what-is-talos-hypervisor).
-Kubernetes doesn't see them, so `WorkloadResourceConfig` in its node file splits the memory between
-pods and virtual machines. Their disks and images are directories on `EPHEMERAL`: they have no
-replicas, and `reset-node` wipes them.
-
-Virtual machines attach to `bond0.10`, the `agents` VLAN. Cilium drops tagged frames on `bond0` unless
-the VLAN is in its `bpf.vlanBypass`.
-
-The extension comes with the installer image, so upgrade the node before you apply its config. The
-first upgrade doesn't finish by itself: libvirt waits for the `passwd` and `group` files in that
-config, so the node stays in `booting` and cordoned. Apply the config from a second terminal once the
-node is back:
-
-```sh
-mise run //talos:upgrade-node gamma
-mise run //talos:apply-node gamma # in a second terminal
-talosctl -n gamma get storagepoolstatuses
-talosctl -n gamma get contentlibrarystatuses
-```
-
-### hivebox
-
-`hivebox` is an always-on NixOS devbox. The guest's configuration and install steps are in
-[nix-config](https://github.com/marcocondrache/nix-config). It waits in `pending` until the NixOS
-installer is in the `images` library, so upload that before the first apply:
-
-```sh
-curl -fLo nixos-minimal.iso https://channels.nixos.org/nixos-unstable/latest-nixos-minimal-x86_64-linux.iso
-talosctl -n gamma hypervisor content-library upload images nixos-minimal.iso
-mise run //talos:apply-node gamma
-talosctl -n gamma get virtualmachinestatuses
-```
-
-The installer needs a screen: `talosctl -n gamma hypervisor vnc hivebox` opens the console on a
-local port for a VNC viewer. A disk can grow but never shrink.
+`schematic.yaml.j2` applies. Overrides are complete files, not deltas; they exist for nodes
+whose hardware diverges from the fleet. No overrides exist today.
 
 ## Gotchas
 
