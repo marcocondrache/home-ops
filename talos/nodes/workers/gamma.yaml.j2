@@ -35,6 +35,12 @@ name: bond0.10
 vlanID: 10
 parent: bond0
 ---
+# Pod traffic is only masqueraded on bond0, so its default route has to win over the one from this VLAN
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
+  net/ipv6/conf/bond0.10/ra_defrtr_metric: "2048"
+---
 apiVersion: v1alpha1
 kind: WorkloadResourceConfig
 kubepods:
