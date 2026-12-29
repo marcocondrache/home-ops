@@ -8,8 +8,31 @@ spec:
   nodeSelector:
     matchLabels:
       topology.kubernetes.io/zone: m
+    matchExpressions:
+      - key: kubernetes.io/hostname
+        operator: NotIn
+        values:
+          - gamma
   template:
     pools:
       - name: default
         lvmthin:
           device: /dev/disk/by-partlabel/r-miroir
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/miroir.home-operations.com/miroirnodegroup_v1alpha1.json
+apiVersion: miroir.home-operations.com/v1alpha1
+kind: MiroirNodeGroup
+metadata:
+  name: gamma
+spec:
+  nodeSelector:
+    matchLabels:
+      kubernetes.io/hostname: gamma
+  template:
+    pools:
+      - name: default
+        lvmthin:
+          device: /dev/disk/by-partlabel/r-miroir
+      - name: usb
+        lvmthin:
+          device: /dev/disk/by-partlabel/r-miroir-usb

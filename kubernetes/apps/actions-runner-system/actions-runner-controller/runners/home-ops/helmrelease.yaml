@@ -22,7 +22,7 @@ spec:
       kubernetesModeWorkVolumeClaim:
         accessModes:
           - ReadWriteOnce
-        storageClassName: miroir-local
+        storageClassName: miroir-usb
         resources:
           requests:
             storage: 10Gi
