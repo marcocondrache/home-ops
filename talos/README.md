@@ -106,7 +106,7 @@ mise run //talos:upgrade-node <node>         # upgrade Talos using the node's sc
 mise run //talos:upgrade-k8s <version>       # upgrade Kubernetes across the cluster
 mise run //talos:validate                    # validate every node's config with a generated secrets bundle
 mise run //talos:download-image <version>    # fetch a metal ISO from the Image Factory
-mise run //talos:gen-talosconfig             # write a talosconfig from the secrets bundle
+mise run //talos:gen-talosconfig             # write a talosconfig from the secrets bundle and save it to 1Password
 ```
 
 A control plane node that still runs the old configuration can rebuild the bundle that

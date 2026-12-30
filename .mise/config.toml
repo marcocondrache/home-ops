@@ -1,12 +1,16 @@
 min_version = "2026.11.3"
 monorepo_root = true
 
+[vars]
+# Worktrees share the gitignored credentials of the main checkout
+checkout = "{{ exec(command='dirname \"$(git -C ' ~ config_root ~ ' rev-parse --path-format=absolute --git-common-dir)\"') }}"
+
 [env]
 FLATE_PATH = '{{config_root}}/kubernetes/apps'
-KUBECONFIG = "{{config_root}}/kubeconfig"
+KUBECONFIG = "{{vars.checkout}}/kubeconfig"
 MINIJINJA_CONFIG_FILE = "{{config_root}}/.minijinja.toml"
-TALOSCONFIG = "{{config_root}}/talosconfig"
-_.file = '.env'
+TALOSCONFIG = "{{vars.checkout}}/talosconfig"
+_.file = '{{vars.checkout}}/.env'
 
 [hooks]
 postinstall = "lefthook install"
@@ -37,6 +41,14 @@ zizmor = "1.33.1"
 [task_templates.node]
 usage = '''
 complete "node" run="basename -s .yaml.j2 \"$(git rev-parse --show-toplevel)\"/talos/nodes/*/*.yaml.j2"
+'''
+
+[tasks.credentials]
+description = "Write the kubeconfig and talosconfig from 1Password to the main checkout"
+confirm = { message = "Replace the kubeconfig and talosconfig with the copies in 1Password?", default = "no" }
+run = '''
+op read --force --out-file "$KUBECONFIG" op://kubernetes/kubeconfig/kubeconfig
+op read --force --out-file "$TALOSCONFIG" op://kubernetes/talosconfig/talosconfig
 '''
 
 [tasks.log]
