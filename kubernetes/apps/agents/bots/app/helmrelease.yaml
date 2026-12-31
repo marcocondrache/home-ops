@@ -189,10 +189,6 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-      # DNS also gives the public IPv6 addresses of fret, and Rakazo refuses a mix of private and public
-      hostAliases:
-        - ip: 10.0.90.3
-          hostnames: ["fret.labx.sh"]
     serviceAccount:
       bots: {}
     service:
