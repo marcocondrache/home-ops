@@ -15,5 +15,3 @@ spec:
   privateKey:
     algorithm: ECDSA
   secretName: labx-sh-tls
-  usages:
-    - digital signature
