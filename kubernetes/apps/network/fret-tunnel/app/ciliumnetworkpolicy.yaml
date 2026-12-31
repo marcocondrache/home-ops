@@ -1,0 +1,61 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fret-tunnel
+spec:
+  # Fret says where the tunnel leads, so a service there also needs a rule here
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: fret-tunnel
+      app.kubernetes.io/name: fret-tunnel
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: home-assistant
+            app.kubernetes.io/name: home-assistant
+            io.kubernetes.pod.namespace: default
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics
+            app.kubernetes.io/name: vmsingle
+            io.kubernetes.pod.namespace: o11y
+      toPorts:
+        - ports:
+            - port: "8428"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics
+            app.kubernetes.io/name: vmalertmanager
+            io.kubernetes.pod.namespace: o11y
+      toPorts:
+        - ports:
+            - port: "9093"
+              protocol: TCP
+    # Fret Cloud and its relay. IPv4 only, as devices on the LAN can have public IPv6 addresses
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
