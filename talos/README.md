@@ -96,6 +96,9 @@ local port for a VNC viewer. A disk can grow but never shrink.
   100 characters of the secret values near that line.
 - Workers don't hold the cluster CA key. `workers.yaml.j2` trusts the CA certificate through
   `acceptedCAs` in `KubeAPIServerCAConfig` instead.
+- Talos deletes every directory in `/etc/cri/conf.d/hosts` that it did not create. The registry mirror
+  for spegel is therefore a `RegistryMirrorConfig` document in `cluster.yaml.j2`, and spegel does not
+  write its own.
 
 ## Common tasks
 
