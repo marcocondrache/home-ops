@@ -16,6 +16,7 @@ spec:
     controllers:
       radarr:
         type: statefulset
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -66,7 +67,6 @@ spec:
               limits:
                 memory: 1Gi
         statefulset:
-          podManagementPolicy: Parallel
           volumeClaimTemplates:
             - name: config
               accessMode: ReadWriteOnce

@@ -16,6 +16,7 @@ spec:
     controllers:
       pocket-id:
         type: statefulset
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -71,7 +72,6 @@ spec:
               limits:
                 memory: 256Mi
         statefulset:
-          podManagementPolicy: Parallel
           volumeClaimTemplates:
             - name: config
               accessMode: ReadWriteOnce
