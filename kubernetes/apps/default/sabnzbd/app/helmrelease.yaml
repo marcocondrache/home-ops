@@ -16,6 +16,7 @@ spec:
     controllers:
       sabnzbd:
         type: statefulset
+        strategy: Recreate
         containers:
           app:
             image:
@@ -60,7 +61,6 @@ spec:
               limits:
                 memory: 8Gi
         statefulset:
-          podManagementPolicy: Parallel
           volumeClaimTemplates:
             - name: config
               accessMode: ReadWriteOnce

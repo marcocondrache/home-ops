@@ -16,6 +16,7 @@ spec:
     controllers:
       mosquitto:
         type: statefulset
+        strategy: Recreate
         containers:
           app:
             image:
