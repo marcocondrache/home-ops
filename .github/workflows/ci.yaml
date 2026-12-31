@@ -57,6 +57,8 @@ jobs:
           MISE_GITHUB_TOKEN: ${{ github.token }}
         run: |
           images="$(mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate diff images -o json)"
+          # The nodes have no credentials for these private images, only the pods that use them do
+          images="$(jq -c 'map(select(startswith("ghcr.io/fret-sh/") | not))' <<< "$images")"
           echo "images=$images" >> "$GITHUB_OUTPUT"
 
       - name: Reject Docker Hub Images
