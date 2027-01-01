@@ -26,11 +26,11 @@ spec:
         defaultContainerOptions:
           image:
             repository: ghcr.io/elie222/rakazo/app
-            tag: v0.50.0@sha256:297a5f6671e714a4a34f7248134a46329b9fda88e8468c07490306b5de4a5a4e
+            tag: v0.51.0@sha256:ec5aeedc1bc47eedf712c782e31aa420d337c2feef6e93a6c00ffceacd37d855
           env:
             API_URL: &url https://bots.labx.sh
             DATA_DIR: &data /data
-            KUBERNETES_SANDBOX_COMPUTER_IMAGE: ghcr.io/elie222/rakazo/computer:v0.50.0@sha256:e2081371355f5e1508b9b28898122bbba5dea9178cd84702b50457ace8e43de6
+            KUBERNETES_SANDBOX_COMPUTER_IMAGE: ghcr.io/elie222/rakazo/computer:v0.51.0@sha256:1af192398917b332042998142c461b65b1fba989d7cda4224144d573334440f6
             KUBERNETES_SANDBOX_NAMESPACE: agents
             MCP_ALLOW_PRIVATE_ENDPOINT: "true"
             SANDBOX_PROVIDER: kubernetes
